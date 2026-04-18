@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Assignment Submission</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .notification-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .content {
+            padding: 30px 20px;
+        }
+        .alert-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 2px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .alert-box h2 {
+            margin: 0 0 10px 0;
+            color: #1565c0;
+            font-size: 20px;
+        }
+        .alert-box p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 15px;
+        }
+        .student-info {
+            background: #f5f5f5;
+            border-left: 4px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .student-info h3 {
+            margin: 0 0 15px 0;
+            color: #1565c0;
+            font-size: 18px;
+        }
+        .info-row {
+            margin: 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+            min-width: 160px;
+            margin-right: 10px;
+        }
+        .value {
+            color: #333;
+            flex: 1;
+        }
+        .assignment-details {
+            background: #fff9c4;
+            border-left: 4px solid #FFC107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .assignment-details h3 {
+            margin: 0 0 15px 0;
+            color: #f57f17;
+            font-size: 18px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+        .on-time {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #4CAF50;
+        }
+        .late {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+        .mandatory {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #2196F3;
+        }
+        .optional {
+            background: #f3e5f5;
+            color: #6a1b9a;
+            border: 1px solid #9c27b0;
+        }
+        .submission-type {
+            display: inline-flex;
+            align-items: center;
+            background: #e0f2f1;
+            padding: 6px 12px;
+            border-radius: 4px;
+            margin: 5px 5px 5px 0;
+            font-size: 13px;
+            color: #00695c;
+        }
+        .action-box {
+            background: #ffffff;
+            border: 2px solid #2196F3;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .action-box h3 {
+            margin: 0 0 15px 0;
+            color: #1565c0;
+            font-size: 18px;
+        }
+        .action-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin: 10px 5px;
+            font-size: 15px;
+        }
+        .action-button:hover {
+            background: linear-gradient(135deg, #1976D2 0%, #1565c0 100%);
+        }
+        .footer {
+            background: #f9f9f9;
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            min-width: 120px;
+            margin: 5px;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2196F3;
+            margin: 5px 0;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        .warning-notice {
+            background: #fff3e0;
+            border-left: 4px solid #FF9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .warning-notice strong {
+            color: #e65100;
+        }
+        @media only screen and (max-width: 600px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+            .content {
+                padding: 20px 15px;
+            }
+            .label {
+                min-width: 120px;
+            }
+            .stats-container {
+                flex-direction: column;
+            }
+            .stat-box {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+                <img alt="Logo" src="https://techwithrathan.com/media/images/logo/tech-with-rathan-yellow.png" width="150px" align="middle">
+            <h1>New Assignment Submission</h1>
+        </div>
+        
+        <div class="content">
+     
+            
+            <div class="student-info">
+                <h3>👤 Student Information</h3>
+                <div class="info-row">
+                    <span class="label">Student Name:</span>
+                    <span class="value"><strong>{{ student_name }}</strong></span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Student Email:</span>
+                    <span class="value">{{ student_email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Submitted On:</span>
+                    <span class="value">{{ submitted_at }} IST.</span>
+                </div>
+            </div>
+            
+            <div class="assignment-details">
+                <h3>📝 Assignment Details</h3>
+                <div class="info-row">
+                    <span class="label">Assignment Name:</span>
+                    <span class="value"><strong>{{ assignment_name }}</strong></span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Course:</span>
+                    <span class="value">{{ course_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Batch:</span>
+                    <span class="value">{{ batch_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Lesson:</span>
+                    <span class="value">{{ lesson_title }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Due Date:</span>
+                    <span class="value">{{ due_date }} IST.</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Total Marks:</span>
+                    <span class="value">{{ total_marks }} points</span>
+                </div>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-label">Submission Status</div>
+                    <div class="stat-number" style="font-size: 16px;">
+                        {% if is_late %}
+                        <span class="status-badge late">⚠️ LATE</span>
+                        {% else %}
+                        <span class="status-badge on-time">✓ ON TIME</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Assignment Type</div>
+                    <div class="stat-number" style="font-size: 16px;">
+                        {% if is_mandatory %}
+                        <span class="status-badge mandatory">MANDATORY</span>
+                        {% else %}
+                        <span class="status-badge optional">OPTIONAL</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: #f5f5f5; padding: 15px; border-radius: 6px; margin: 20px 0;">
+                <h4 style="margin: 0 0 10px 0; color: #555;">Submission Type:</h4>
+                {% if has_file %}
+                <span class="submission-type">📎 File Uploaded</span>
+                {% endif %}
+                {% if has_text %}
+                <span class="submission-type">📝 Text Submission</span>
+                {% endif %}
+            </div>
+            
+            {% if is_late %}
+            <div class="warning-notice">
+                <strong>⚠️ Late Submission Alert:</strong>
+                <p style="margin: 10px 0 0 0; color: #555;">This assignment was submitted after the due date. Please review according to your late submission policy.</p>
+            </div>
+            {% endif %}
+            
+            <p style="color: #666; font-size: 14px; margin-top: 25px; text-align: center;">
+                Access your admin dashboard to review all pending submissions.
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p style="margin: 5px 0;"><strong>Tech With Rathan </strong></p>
+            <p style="margin: 15px 0 5px 0; color: #bbb;">
+                This is an automated notification, Please do not reply to this email..
+            </p>
+            <p style="margin: 5px 0; color: #bbb;">
+                © 2025 Tech With Rathan. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

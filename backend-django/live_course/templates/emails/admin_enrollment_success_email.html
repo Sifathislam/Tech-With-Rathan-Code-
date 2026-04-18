@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ subject }}</title>
+  <style>
+    body {margin:0;padding:20px;background:#f6f9fb;font-family:"Helvetica Neue",Arial,sans-serif;}
+    .wrap {max-width:640px;margin:20px auto;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.05);}
+    .header {padding:18px 22px;background:#28a745;color:#fff;border-radius:10px 10px 0 0;}
+    .header h2 {margin:0;font-size:18px;}
+    .body {padding:22px;line-height:1.5;font-size:14px;color:#1f2937;}
+    .details {margin-top:12px;padding:12px;border-radius:8px;background:#f8fbfc;font-family:monospace;font-size:13px;}
+    .footer {padding:16px 22px;font-size:12px;color:#6c757d;border-top:1px solid rgba(0,0,0,.06);}
+    .success {background:#d4edda;border-left:4px solid #28a745;padding:12px;margin:15px 0;border-radius:4px;color:#155724;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <img alt="Logo" src="https://techwithrathan.com/media/images/logo/tech-with-rathan-yellow.png" width="150px" style="display:block; margin:auto;" align="middle">
+      <h2 style="text-align:center">{{ subject }}</h2>
+    </div>
+    <div class="body">
+      <div class="success">
+        <strong>Successful Enrollment Recorded</strong>
+      </div>
+
+      <p><strong>User:</strong> {{ user.first_name }} ({{ user.email }}) has successfully completed a payment and enrolled.</p>
+
+      <div class="details">
+        <strong>Order ID:</strong> #{{ order.order_number }}<br>
+        <strong>Transaction ID:</strong> {{ transaction_id }}<br>
+        {% if discount_amount %}
+          <strong>Discount Percentage:</strong> {{ discount_percentage }}%<br>
+          <strong>Discount Amount:</strong> {{ currency }} {{ discount_amount }}<br>
+        {% endif %}
+        <strong>Amount Paid:</strong> {{ currency }} {{ amount }}<br>
+        <strong>Enrollment Date:</strong> {{ order.paid_at|date:"F d, Y H:i" }}
+      </div>
+
+      <p><strong>Program Details:</strong></p>
+      <div class="details">
+        <strong>Class:</strong> {{ live_class.title }}<br>
+        <strong>Batch:</strong> {{ batch.name }} - {{ batch.batch_type|capfirst }}<br>
+        <strong>Session unlock at:</strong> {{ batch.schedule_info }}
+      </div>
+
+      {% if addons %}
+      <p><strong>Add-ons Purchased:</strong></p>
+      <div class="details">
+        {% for addon in addons %}
+        • {{ addon.title }}<br>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <p>You can check this enrollment from the admin dashboard.</p>
+    </div>
+
+    <div class="footer">
+      © {{ now_year }} TechWithRathan Admin Notification
+    </div>
+  </div>
+</body>
+</html>

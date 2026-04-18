@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ subject }}</title>
+  <style>
+    body {margin:0;padding:20px;background:#f6f9fb;font-family:"Helvetica Neue",Arial,sans-serif;}
+    .wrap {max-width:640px;margin:20px auto;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.05);}
+    .header {padding:18px 22px;background:#dc3545;color:#fff;border-radius:10px 10px 0 0;}
+    .header h2 {margin:0;font-size:18px;}
+    .body {padding:22px;line-height:1.5;font-size:14px;color:#1f2937;}
+    .body strong {color:#111;}
+    .details {margin-top:12px;padding:12px;border-radius:8px;background:#f8fbfc;font-family:monospace;font-size:13px;}
+    .footer {padding:16px 22px;font-size:12px;color:#6c757d;border-top:1px solid rgba(0,0,0,.06);}
+    .error {background:#f8d7da;border-left:4px solid #dc3545;padding:12px;margin:15px 0;border-radius:4px;color:#721c24;}
+    a.button {display:inline-block;padding:10px 20px;margin-top:15px;background:#dc3545;color:#fff;text-decoration:none;border-radius:5px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+                <img alt="Logo" src="https://techwithrathan.com/media/images/logo/tech-with-rathan-yellow.png" style="display:block; margin:auto;" width="150px" align="middle">
+      <h2 style="text-align:center">{{ subject }}</h2>
+    </div>
+    <div class="body">
+      <p>Hi {{ user.first_name }},</p>
+
+      <div class="error">
+        <strong>⚠ Payment Failed!</strong> Unfortunately, your payment for <strong>{{ live_class.title }}</strong> could not be processed.
+      </div>
+
+      <p>Here are the details of your attempted transaction:</p>
+      <div class="details">
+        <strong>Order ID:</strong> #{{ order.order_number }}<br>
+        {% if transaction_id %}<strong>Transaction ID:</strong> {{ transaction_id }}<br>{% endif %}
+        <strong>Amount:</strong> {{ currency }} {{ amount }}<br>
+        <strong>Attempt Date:</strong> {{ now|date:"F d, Y H:i" }}
+      </div>
+
+      <p>Please try again using the button below. If the issue persists, contact our support team.</p>
+
+      <a href="https://techwithrathan.com/django-live/join/" class="button">Retry Payment</a>
+    </div>
+
+    <div class="footer">
+      © {{ now_year }} TechWithRathan. All rights reserved.
+    </div>
+  </div>
+</body>
+</html>

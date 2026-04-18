@@ -1,0 +1,221 @@
+
+.timeline-progress-rocket {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 60px;
+  height: auto;
+  z-index: 3;
+  transition: top 0.2s ease-out; /* only move smoothly */
+}
+/* Timeline Container */
+.timeline-container {
+  position: relative;
+  padding: 80px 0;
+}
+
+/* Timeline Lines */
+
+.timeline-progress-bg {
+  position: absolute;
+  width: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  height: 100%;
+  background: linear-gradient(180deg, #14181f, #30353c); /* always visible red line */
+  z-index: 1;
+}
+
+/* Progress line - blue, overlays the red */
+.timeline-progress {
+  position: absolute;
+  width: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  height: 0%;
+  background: #0694aa;
+  z-index: 2;
+  transition: height 0.3s ease-out;
+}
+
+/* Timeline Dot */
+.timeline-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+  border: 4px solid #212529;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.3);
+  transition: all 0.3s ease;
+}
+
+/* Timeline Dot Animation */
+.roadmap-item.show .timeline-dot {
+  transform: translate(-50%, -50%) scale(1.1);
+  box-shadow: 0 0 0 8px rgba(13, 110, 253, 0.2);
+}
+
+/* Roadmap Items */
+.roadmap-item {
+  position: relative;
+  margin-bottom: 80px;
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.roadmap-item.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Animate Image Box */
+.roadmap-image-box {
+  opacity: 0;
+  transform: translateY(50px) scale(0.95);
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+}
+
+.roadmap-item.show .roadmap-image-box {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Animate Text Box */
+.roadmap-text-box,
+.roadmap-text-one,
+.roadmap-text {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.roadmap-item.show .roadmap-text-box,
+.roadmap-item.show .roadmap-text-one,
+.roadmap-item.show .roadmap-text {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Image Styling */
+.roadmap-image-box img {
+
+  object-fit: contain;       /* show full image */
+  border-radius: 0.60rem;    /* rounded corners on the image */
+   
+}
+
+/* Text Blocks */
+.roadmap-text-one,
+.roadmap-text {
+  display: flex;
+  min-height: 120px;
+  align-items: center;
+}
+
+.roadmap-text-one {
+  justify-content: end;
+}
+
+.roadmap-text {
+  justify-content: start;
+}
+
+/* Animation delay for alternates */
+.roadmap-item:nth-child(odd) {
+  transition-delay: 0.1s;
+}
+
+.roadmap-item:nth-child(even) {
+  transition-delay: 0.2s;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 991.98px) {
+  .timeline-progress,
+  .timeline-progress-bg,
+  .timeline-progress-rocket {
+    left: 20px;
+    transform: none; /* remove center alignment */
+  }
+
+  .roadmap-left,
+  .roadmap-right {
+    margin-left: 60px;
+  }
+
+  .roadmap-right {
+    margin-top: 20px;
+  }
+
+  .roadmap-item {
+    margin-bottom: 60px;
+  }
+  .timeline-dot {
+    left: 20px !important; /* same as timeline line on medium screens */
+    transform: translate(0, -50%); /* remove center offset */
+  }
+}
+
+/* Mobile */
+@media (max-width: 767.98px) {
+  .timeline-progress,
+  .timeline-progress-bg,
+  .timeline-progress-rocket {
+    left: 10px;
+    transform: none;
+  }
+
+  .roadmap-left,
+  .roadmap-right {
+    width: 100%;
+    margin-left: 40px;
+    margin-bottom: 30px;
+  }
+
+  .roadmap-image-box {
+    margin: 0 auto 10px auto;
+  }
+
+  .roadmap-text-box,
+  .roadmap-text-one,
+  .roadmap-text {
+    text-align: center;
+  }
+
+  .roadmap-item {
+    margin-bottom: 50px;
+  }
+  .timeline-dot {
+    left: 10px !important; /* same as timeline line on small screens */
+    transform: translate(0, -50%);
+  }
+}
+
+/* Extra Small Screens */
+@media (max-width: 480px) {
+  .roadmap-image-box img {
+    max-width: 140px;
+  }
+
+  .roadmap-left,
+  .roadmap-right {
+    margin-left: 30px;
+  }
+
+  .timeline-progress-rocket {
+    width: 40px;
+  }
+   .timeline-dot {
+    left: 10px !important; /* keep aligned with rocket/line */
+  }
+}

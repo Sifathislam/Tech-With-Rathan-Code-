@@ -1,0 +1,94 @@
+/* ================= SKELETON DESIGN ================= */
+.loading-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(34,212,238,0.12), rgba(59,130,246,0.18));
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  border-radius: 20px;
+  padding-bottom: 10px;
+}
+
+/* Shimmer animation */
+.shimmer-bg {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+.shimmer-bg::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150px;
+  width: 100px;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  animation: shimmerMove 1.6s infinite;
+}
+@keyframes shimmerMove {
+  0% {
+    left: -150px;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* Mimic real layout */
+.loading-skeleton .subs-card-toggle-wrapper {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.loading-skeleton .subs-card-plan-box {
+  flex: 1;
+  height: 80px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.06);
+}
+
+.loading-skeleton .subs-card-promptbook {
+  width: 410px;
+  height: 40px;
+  margin: 20px auto;
+  border-radius: 0px 30px 0px 30px;
+}
+
+.loading-skeleton .subs-card-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.loading-skeleton .skeleton-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+}
+
+.loading-skeleton .skeleton-text {
+  height: 16px;
+  flex: 1;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.12);
+}
+
+.skeleton-feature-list {
+  max-height: calc(8 * 25px + 5 * 10px); /* 5 items height + 5 gaps */
+  overflow: hidden;
+}
+
+/* Example feature item height */
+.subs-card-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px; /* set fixed height for calculation */
+  margin-bottom: 10px;
+}

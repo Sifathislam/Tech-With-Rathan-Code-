@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recorded Class Available</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg,#00d9ff,#0E1118);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .content {
+            padding: 30px 20px;
+        }
+        .info-box {
+            background: #f9f9f9;
+            border-left: 4px solid #10232B;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .info-row {
+            margin: 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+            min-width: 100px;
+            margin-right: 10px;
+        }
+        .value {
+            color: #333;
+            flex: 1;
+        }
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg,#00d9ff,#0E1118);;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+        .button:hover {
+            background: linear-gradient(135deg,#00d9ff,#0E1118);;
+        }
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .footer {
+            background: #f9f9f9;
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .emoji {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .highlight-box {
+            background: #e3f2fd;
+            border: 2px solid linear-gradient(135deg,#00d9ff,#0E1118);;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .duration {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2196F3;
+
+        }
+        @media only screen and (max-width: 600px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+            .content {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img alt="Logo" src="https://techwithrathan.com/media/images/logo/tech-with-rathan-yellow.png" width="150px" align="middle">
+            <h1>{{text_massage_heading}}</h1>
+        </div>
+        
+        <div class="content">
+            <p>{{text_massage_heading}}. You can watch it at your convenience!</p>
+            
+            <div class="info-box">
+                <div class="info-row">
+                    <span class="label">Class:</span>
+                    <span class="value">{{ class_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Course:</span>
+                    <span class="value">{{ course_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Batch:</span>
+                    <span class="value">{{ batch_name }}</span>
+                </div>
+            </div>
+            
+            <div class="highlight-box">
+                <div style="color: #666; font-size: 14px; margin-bottom: 5px;">Duration</div>
+                <div class="duration">{{ duration }} minutes</div>
+            </div>
+            
+            <div class="button-container">
+                <a href="https://techwithrathan.com/dashboard/" class="button">Open Dashboard</a>
+            </div>
+            
+            <p style="color: #666; font-size: 14px; margin-top: 20px;">
+                💡 <strong>Tip:</strong> You can access this recording anytime from your dashboard. Review the class as many times as you need!
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p style="margin: 5px 0;">Best regards,<br><strong>Tech With Rathan</strong></p>
+            <p style="margin: 15px 0 5px 0; color: #bbb;">
+                This is an automated notification. Please do not reply to this email.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

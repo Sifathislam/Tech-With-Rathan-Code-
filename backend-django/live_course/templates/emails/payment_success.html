@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ subject }}</title>
+  <style>
+    body{margin:0;padding:20px;background:#f6f9fb;font-family:"Helvetica Neue",Arial,sans-serif;}
+    .wrap{max-width:640px;margin:20px auto;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.05);}
+    .header{padding:18px 22px;background:#28a745;color:#fff;border-radius:10px 10px 0 0;}
+    .header h2{margin:0;font-size:18px;}
+    .body{padding:22px;line-height:1.5;font-size:14px;color:#1f2937;}
+    .body strong{color:#111;}
+    .details{margin-top:12px;padding:12px;border-radius:8px;background:#f8fbfc;font-family:monospace;font-size:13px;}
+    .addon-item{padding:8px 0;border-bottom:1px solid #e5e7eb;}
+    .addon-item:last-child{border-bottom:none;}
+    .footer{padding:16px 22px;font-size:12px;color:#6c757d;border-top:1px solid rgba(0,0,0,.06);}
+    a.button{display:inline-block;padding:10px 20px;margin-top:15px;background:#28a745;color:#fff;text-decoration:none;border-radius:5px;}
+    .success{background:#d4edda;border-left:4px solid #28a745;padding:12px;margin:15px 0;border-radius:4px;color:#155724;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+        <img alt="Logo" src="https://techwithrathan.com/media/images/logo/tech-with-rathan-yellow.png" width="150px" style="display:block; margin:auto;"align="middle">
+      <h2 style="text-align:center">{{ subject }}</h2></div>
+    <div class="body">
+      <p>Hi {{ user.first_name }},</p>
+      
+      <div class="success">
+        <strong>✓ Payment Successful!</strong> Your payment has been processed successfully.
+      </div>
+
+      <p>We have received your payment for <strong>{{ live_class.title }}</strong>.</p>
+
+      <p><strong>Payment Details:</strong></p>
+      <div class="details">
+        <strong>Order ID:</strong> #{{ order.order_number }}<br>
+        <strong>Transaction ID:</strong> {{ transaction_id }}<br>
+        {% if discount_amount %}
+          <strong>Discount Percentage:</strong> {{ discount_percentage }}%<br>
+          <strong>Discount Amount:</strong> {{ currency }} {{ discount_amount }}<br>
+        {% endif %}
+        <strong>Amount Paid:</strong> {{ currency }} {{ amount }}<br>
+        <strong>Payment Date:</strong> {{ order.paid_at|date:"F d, Y H:i" }}
+      </div>
+
+      <p><strong>Program Details:</strong></p>
+      <div class="details">
+        <strong>Class:</strong> {{ live_class.title }}<br>
+        <strong>Batch:</strong> {{ batch.name }} - {{ batch.batch_type|capfirst }}<br>
+        <strong>Schedule:</strong> {{ batch.schedule_info }}<br>
+        <strong>Start Date:</strong> {{ batch.start_date|date:"F d, Y" }}<br>
+        <strong>End Date:</strong> {{ batch.end_date|date:"F d, Y" }}<br>
+        <br>
+        {% if addons %}
+        <strong>Add-ons Purchased:</strong><br>
+        {% for addon in addons %}
+        <div class="addon-item">→ {{ addon.title }}</div>
+        {% endfor %}
+        {% endif %}
+      </div>
+
+      <p>Your enrollment is being processed. You will receive a confirmation email shortly.</p>
+
+      <a href="https://techwithrathan.com/dashboard/" class="button">Go to Dashboard</a>
+    </div>
+    <div class="footer">
+      © {{ now_year }} TechWithRathan. All rights reserved.
+    </div>
+  </div>
+</body>
+</html>

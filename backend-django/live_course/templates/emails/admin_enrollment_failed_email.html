@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ subject }}</title>
+  <style>
+    body {margin:0;padding:20px;background:#f6f9fb;font-family:"Helvetica Neue",Arial,sans-serif;}
+    .wrap {max-width:640px;margin:20px auto;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.05);}
+    .header {padding:18px 22px;background:#dc3545;color:#fff;border-radius:10px 10px 0 0;}
+    .header h2 {margin:0;font-size:18px;}
+    .body {padding:22px;line-height:1.5;font-size:14px;color:#1f2937;}
+    .details {margin-top:12px;padding:12px;border-radius:8px;background:#f8fbfc;font-family:monospace;font-size:13px;}
+    .footer {padding:16px 22px;font-size:12px;color:#6c757d;border-top:1px solid rgba(0,0,0,.06);}
+    .error {background:#f8d7da;border-left:4px solid #dc3545;padding:12px;margin:15px 0;border-radius:4px;color:#721c24;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <img alt="Logo" src="https://techwithrathan.com/media/images/logo/tech-with-rathan-yellow.png" width="150px" style="display:block; margin:auto;" align="middle">
+      <h2 style="text-align:center">{{ subject }}</h2>
+    </div>
+    <div class="body">
+      <div class="error">
+        <strong>⚠ Enrollment Payment Failed!</strong>
+      </div>
+
+      <p><strong>User:</strong> {{ user.first_name }} ({{ user.email }}) attempted to enroll but the payment failed.</p>
+
+      <div class="details">
+        <strong>Order ID:</strong> #{{ order.order_number }}<br>
+        {% if transaction_id %}<strong>Transaction ID:</strong> {{ transaction_id }}<br>{% endif %}
+        <strong>Amount:</strong> {{ currency }} {{ amount }}<br>
+        <strong>Attempt Date:</strong> {{ now|date:"F d, Y H:i" }}
+      </div>
+
+      <p><strong>Course Attempted:</strong></p>
+      <div class="details">
+        <strong>Live Class:</strong> {{ live_class.title }}<br>
+        {% if batch %}<strong>Batch:</strong> {{ batch.name }}<br>{% endif %}
+      </div>
+    </div>
+
+    <div class="footer">
+      © {{ now_year }} TechWithRathan Admin Notification
+    </div>
+  </div>
+</body>
+</html>

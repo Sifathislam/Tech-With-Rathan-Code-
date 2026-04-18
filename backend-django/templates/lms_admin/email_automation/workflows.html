@@ -1,0 +1,177 @@
+{% extends 'lms_admin/base.html' %}
+{% load static %}
+{% block title %}Workflows - Tech With Rathan{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'assets/css/workflows.css' %}">
+</head>
+<body>
+    <div class="page-content-wrapper">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2>Workflow Management</h2>
+                        <p class="mb-0">Automate your abandoned cart email campaigns with powerful visual workflows</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button
+                            type="button"
+                            class="btn btn-light"
+                            data-bs-toggle="modal"
+                            data-bs-target="#visualWorkflowModal"
+                            onclick="openVisualWorkflow()"
+                        >
+                            <i class="bi bi-diagram-3 me-2"></i>Create Visual Workflow
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <!-- Workflows Table -->
+            <div class="card fade-in" id="workflowsCard">
+                <div class="card-body">
+                    <div class="table-responsive" id="workflowsTableContainer" style="display:none;">
+                        <table class="table" id="workflowsTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Reason</th>
+                                    <th>Steps</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center py-5" id="noWorkflowsMessage" style="display:none;">
+                        <div class="mb-4">
+                            <i class="bi bi-diagram-3 display-1 text-muted"></i>
+                        </div>
+                        <h5 class="text-muted mb-3">No workflows configured</h5>
+                        <p class="text-muted mb-4">Create your first workflow to start automating email campaigns</p>
+                        <button
+                            type="button"
+                            class="btn btn-primary btn-lg"
+                            style="background-color: #19A2B8 !important;"
+                            data-bs-toggle="modal"
+                            data-bs-target="#visualWorkflowModal"
+                            onclick="openVisualWorkflow()"
+                            id="btnCreateFirstWorkflow"
+                            style="display:none;"
+                        >
+                            <i class="bi bi-diagram-3 me-2"></i>Create Your First Workflow
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Visual Workflow Modal -->
+        <div class="modal fade" id="visualWorkflowModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-fullscreen">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <div class="d-flex align-items-center flex-grow-1">
+                            <h5 class="modal-title me-3" id="visualWorkflowModalLabel">
+                                <i class="bi bi-diagram-3 me-2"></i>Create Visual Workflow
+                            </h5>
+                            <input type="text" id="visualWorkflowName" class="form-control" style="max-width: 400px;" placeholder="Enter workflow name..." value="">
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <select class="form-select" id="visualSendingReason" style="width: 180px;">
+                                <option value="subscription">Subscription</option>
+                                <option value="add_to_cart" selected>Add to Cart</option>
+                                <option value="checkout">Checkout</option>
+                            </select>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="visualWorkflowActive" checked>
+                                <label class="form-check-label" for="visualWorkflowActive">Active</label>
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </button>
+                            <button type="button" class="btn btn-success" id="saveVisualWorkflow">
+                                <i class="bi bi-check2 me-2"></i>Save Workflow
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-body p-0">
+                        <div class="workflow-builder">
+                            <div class="workflow-canvas" id="visualWorkflowCanvas">
+                                <!-- Initial trigger step -->
+                                <div class="workflow-step fade-in" data-step-type="trigger" data-step-id="trigger-1">
+                                    <div class="step-header">
+                                        <div class="d-flex align-items-center">
+                                            <div class="step-icon step-trigger">
+                                                <i class="bi bi-play-fill"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1 text-dark">Trigger</h6>
+                                                <small class="text-dark">When event occurs</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="step-content">
+                                        <div class="step-preview">
+                                            <h6>Select Workflow Type</h6>
+                                            <p>Triggers when user selected workflow fire</p>
+                                        </div>
+                                    </div>
+                                    <div class="step-connector"></div>
+                                </div>
+
+                                <!-- Add Step Button -->
+                                <div class="add-step-btn" onclick="showAddStepMenu(event)">
+                                    <i class="bi bi-plus"></i>
+                                </div>
+                            </div>
+
+                            <!-- Sidebar for editing steps -->
+                            <div class="workflow-sidebar" id="visualSidebar">
+                                <div class="sidebar-header">
+                                    <h6 class="mb-0 text-dark" id="visualSidebarTitle">
+                                        <i class="bi bi-pencil me-2"></i>Edit Step
+                                    </h6>
+                                   <button onclick="closeVisualSidebar()" class="btn-close" style="filter: invert(0); opacity: 1;"></button>
+                                </div>
+                                <div class="sidebar-content" id="visualSidebarContent">
+                                    <!-- Content populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Step Menu -->
+        <div class="dropdown-menu" id="addStepMenu" style="display: none; position: fixed; z-index: 2000;">
+            <h6 class="dropdown-header">
+                <i class="bi bi-plus-circle me-2"></i>Add Step
+            </h6>
+            <a class="dropdown-item" href="#" onclick="addVisualStep('delay')">
+                <div class="step-icon step-delay d-inline-flex me-2" style="width: 24px; height: 24px; font-size: 12px;">
+                    <i class="bi bi-clock"></i>
+                </div>
+                Add Delay
+            </a>
+            <a class="dropdown-item" href="#" onclick="addVisualStep('action')">
+                <div class="step-icon step-action d-inline-flex me-2" style="width: 24px; height: 24px; font-size: 12px;">
+                    <i class="bi bi-envelope"></i>
+                </div>
+                Send Email
+            </a>
+        </div>
+
+        <!-- Toast Container -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+    
+    {% comment %} <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script> {% endcomment %}
+    <script>const csrf_token = '{{ csrf_token }}'</script> 
+    <script src="{% static 'assets/js/workflows.js' %}"></script>
+
+{% endblock content %}

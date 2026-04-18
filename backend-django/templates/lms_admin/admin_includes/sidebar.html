@@ -1,0 +1,359 @@
+{% load static %}
+<!-- Sidebar START -->
+<nav class="navbar sidebar navbar-expand-xl navbar-dark">
+  <!-- Navbar brand for xl START -->
+  <div class="d-flex align-items-center">
+    <a class="navbar-brand" href="{% url 'lms_admin' %}">
+      <img
+        class="navbar-brand-item"
+        src="{% static 'assets/images/freshperience-dark.svg' %}"
+        alt=""
+      />
+    </a>
+  </div>
+  <!-- Navbar brand for xl END -->
+
+  <div
+    class="offcanvas offcanvas-start flex-row custom-scrollbar h-100"
+    data-bs-backdrop="true"
+    tabindex="-1"
+    id="offcanvasSidebar"
+  >
+    <div class="offcanvas-body sidebar-content d-flex flex-column">
+      <!-- Sidebar menu START -->
+      <ul class="navbar-nav flex-column" id="navbar-sidebar">
+        <!-- Menu item 1 -->
+        <li class="nav-item">
+          <a
+            href="{% url 'lms_admin' %}"
+            class="nav-link {% if '/console/' == request.path %}active{% endif %}"
+            ><i class="bi bi-house fa-fw me-2"></i>Dashboard</a
+          >
+        </li>
+
+        <!-- Title -->
+        <li class="nav-item ms-2 my-2">Pages</li>
+
+        <!-- menu item 2 -->
+        <li class="nav-item">
+          <a
+            class="nav-link {% if '/courses/' in request.path %}active{% endif %}"
+            data-bs-toggle="collapse"
+            href="#collapsepage"
+            role="button"
+            aria-expanded="false"
+            aria-controls="collapsepage"
+          >
+            <i class="bi bi-basket fa-fw me-2"></i>Courses
+          </a>
+          <!-- Submenu -->
+          <ul
+            class="nav collapse flex-column {% if '/courses/' in request.path %}collapse show{% endif %}"
+            id="collapsepage"
+            data-bs-parent="#navbar-sidebar"
+          >
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.path == '/console/courses/' %}active{% endif %}"
+                href="{% url 'admin_all_courses' %}"
+                >All Courses</a
+              >
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.path == '/console/courses/add/' %}active{% endif %}"
+                href="{% url 'add_new_course' %}"
+                >Add New Course</a
+              >
+            </li>
+          </ul>
+        </li>
+
+        <!-- Menu item 3 -->
+        <li class="nav-item">
+          <a
+            class="nav-link {% if request.path == '/console/students/' %}active{% endif %}"
+            href="{% url 'all_students' %}"
+            ><i class="fas fa-user-graduate fa-fw me-2"></i>Students</a
+          >
+        </li>
+
+        <!-- Menu item 4 -->
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            data-bs-toggle="collapse"
+            href="#collapseinstructors"
+            role="button"
+            aria-expanded="false"
+            aria-controls="collapseinstructors"
+          >
+            <i class="fas fa-user-tie fa-fw me-2"></i>Instructors
+          </a>
+          <!-- Submenu -->
+          <ul
+            class="nav collapse flex-column"
+            id="collapseinstructors"
+            data-bs-parent="#navbar-sidebar"
+          >
+            <li class="nav-item">
+              <a class="nav-link" href="admin-instructor-list.html"
+                >Instructors</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="admin-instructor-detail.html"
+                >Instructor Detail</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="admin-instructor-request.html"
+                >Instructor requests
+                <span class="badge text-bg-success rounded-circle ms-2">2</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Menu item 5 -->
+        <li class="nav-item">
+          <a class="nav-link" href="admin-review.html"
+            ><i class="far fa-comment-dots fa-fw me-2"></i>Reviews</a
+          >
+        </li>
+
+        <!-- Menu item 6 -->
+        <li class="nav-item">
+          <a class="nav-link" href="admin-earning.html"
+            ><i class="far fa-chart-bar fa-fw me-2"></i>Earnings</a
+          >
+        </li>
+
+        <!-- Menu item 7 -->
+
+        <li class="nav-item d-flex align-items-center justify-content-between">
+          <!-- Main Email link -->
+          <a
+            class="nav-link flex-grow-1 {% if request.path == '/console/abondoned/' or request.path == '/console/sending-time/' or request.path == '/console/email-templates/' or request.path == '/console/workflows/' %}active{% endif %}"
+            href="{% url 'email-automation' %}"
+          >
+            <i class="bi bi-envelope fa-fw me-2"></i>Email
+          </a>
+
+          <!-- Collapse toggle button with unique data-bs-target -->
+          <button
+            class="btn btn-sm p-0 me-2"
+            data-bs-toggle="collapse"
+            data-bs-target="#collapse-email-menu"
+            aria-expanded="{% if request.path == '/console/abondoned/' or request.path == '/console/sending-time/' or request.path == '/console/email-templates/' or request.path == '/console/workflows/' %}true{% else %}false{% endif %}"
+            aria-controls="collapse-email-menu"
+            style="background: none; border: none"
+          >
+            <i class="bi bi-chevron-down"></i>
+          </button>
+        </li>
+
+        <!-- Email submenu collapse container -->
+        <ul
+          class="nav collapse flex-column {% if request.path == '/console/abondoned/' or request.path == '/console/sending-time/' or request.path == '/console/email-templates/' or request.path == '/console/workflows/' %}show{% endif %}"
+          id="collapse-email-menu"
+          data-bs-parent="#navbar-sidebar"
+         >
+          <li class="nav-item">
+            <a
+              class="nav-link {% if request.path == '/console/abondoned/' %}active{% endif %}"
+              href="{% url 'abondoned' %}"
+            >
+              <i class="bi bi-envelope-exclamation fa-fw me-2"></i>Automation
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link {% if request.path == '/console/sending-time/' %}active{% endif %}"
+              href="{% url 'sending-time' %}"
+            >
+              <i class="bi bi-clock fa-fw me-2"></i>Email Sending Times
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link {% if request.path == '/console/email-templates/' %}active{% endif %}"
+              href="{% url 'email-templates' %}"
+            >
+              <i class="bi bi-envelope-paper fa-fw me-2"></i>Email Templates
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link {% if request.path == '/console/workflows/' %}active{% endif %}"
+              href="{% url 'workflows' %}"
+            >
+              <i class="bi bi-diagram-3 fa-fw me-2"></i>WorkFlows
+            </a>
+          </li>          <li class="nav-item">
+            <a
+              class="nav-link"
+              href="{% url 'email_dashboard' %}"
+            >
+              <i class="bi bi-diagram-3 fa-fw me-2"></i>Bulk Email
+            </a>
+          </li>
+        </ul>
+
+        <!-- Menu item 8 -->
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            data-bs-toggle="collapse"
+            href="#collapseauthentication"
+            role="button"
+            aria-expanded="false"
+            aria-controls="collapseauthentication"
+          >
+            <i class="bi bi-lock fa-fw me-2"></i>Authentication
+          </a>
+          <!-- Submenu -->
+          <ul
+            class="nav collapse flex-column"
+            id="collapseauthentication"
+            data-bs-parent="#navbar-sidebar"
+          >
+            <li class="nav-item">
+              <a class="nav-link" href="sign-up.html">Sign Up</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="sign-in.html">Sign In</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="forgot-password.html"
+                >Forgot Password</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="admin-error-404.html">Error 404</a>
+            </li>
+          </ul>
+        </li>
+
+                <!-- Menu item: Enroll -->
+        <li class="nav-item">
+          <a
+            class="nav-link {% if '/enroll/' in request.path %}active{% endif %}"
+            data-bs-toggle="collapse"
+            href="#collapseenroll"
+            role="button"
+            aria-expanded="false"
+            aria-controls="collapseenroll"
+          >
+            <i class="bi bi-person-check fa-fw me-2"></i>Enrollments
+          </a>
+          <!-- Submenu -->
+          <ul
+            class="nav collapse flex-column {% if '/enroll/' in request.path %}show{% endif %}"
+            id="collapseenroll"
+            data-bs-parent="#navbar-sidebar"
+          >
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.path == '/console/enroll/course/' %}active{% endif %}"
+                href="{% url 'course_enroll' %}"
+              >
+                Course Enroll
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.path == '/console/enroll/subscription/' %}active{% endif %}"
+                href="{% url 'subscription_enroll' %}"
+              >
+                Subscription
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Title -->
+        <li class="nav-item ms-2 my-2">Documentation</li>
+
+        <!-- Menu item 9 -->
+        <li class="nav-item">
+          <a class="nav-link" href="docs/index.html"
+            ><i class="far fa-clipboard fa-fw me-2"></i>Documentation</a
+          >
+        </li>
+
+        <!-- Menu item 10 -->
+        <li class="nav-item">
+          <a class="nav-link" href="docs/changelog.html"
+            ><i class="fas fa-sitemap fa-fw me-2"></i>Changelog</a
+          >
+        </li>
+      </ul>
+      <!-- Sidebar menu end -->
+
+      <!-- Sidebar footer START -->
+      <div class="px-3 mt-auto pt-3">
+        <div
+          class="d-flex align-items-center justify-content-between text-primary-hover"
+        >
+          <a
+            class="h5 mb-0 text-body"
+            href="admin-setting.html"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Settings"
+          >
+            <i class="bi bi-gear-fill"></i>
+          </a>
+          <a
+            class="h5 mb-0 text-body"
+            href="index-2.html"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Home"
+          >
+            <i class="bi bi-globe"></i>
+          </a>
+          <a
+            class="h5 mb-0 text-body"
+            href="{% url 'lms_logout' %}"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Sign out"
+          >
+            <i class="bi bi-power"></i>
+          </a>
+        </div>
+      </div>
+      <!-- Sidebar footer END -->
+    </div>
+  </div>
+</nav>
+<!-- Sidebar END -->
+
+{% comment %} for email colapse {% endcomment %}
+<script>
+  document.querySelectorAll('[data-bs-toggle="collapse"]').forEach((button) => {
+    const icon = button.querySelector("i.bi-chevron-down, i.bi-chevron-up");
+    const targetSelector = button.getAttribute("data-bs-target");
+    const target = document.querySelector(targetSelector);
+
+    if (!target) return;
+
+    target.addEventListener("show.bs.collapse", () => {
+      button.setAttribute("aria-expanded", "true");
+      if (icon) {
+        icon.classList.remove("bi-chevron-down");
+        icon.classList.add("bi-chevron-up");
+      }
+    });
+
+    target.addEventListener("hide.bs.collapse", () => {
+      button.setAttribute("aria-expanded", "false");
+      if (icon) {
+        icon.classList.remove("bi-chevron-up");
+        icon.classList.add("bi-chevron-down");
+      }
+    });
+  });
+</script>

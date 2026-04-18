@@ -1,0 +1,793 @@
+{% extends 'lms_admin/base.html' %}
+{% block title %}Email - Tech With Rathan{% endblock %}
+ {% load static %} 
+ {% block content %}
+<style>
+  .btn-outline-primary {
+  color: #17a2b8;
+  border-color: #17a2b8;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+  color: white;
+  background-color: #17a2b8;
+  border-color: #17a2b8;
+  box-shadow: none;
+}
+ </style>
+<style>
+.chart-container {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+}
+
+.chart-center-text {
+  pointer-events: none;
+}
+
+.card {
+  border: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1) !important;
+}
+
+.btn-group .btn.active {
+  background-color: #0d6efd;
+  color: white;
+  border-color: #0d6efd;
+}
+
+#performanceChart, #distributionChart {
+  max-height: 300px;
+}
+</style>
+<div class="page-content-wrapper border">
+  {% comment %} <form action="{% url 'send_test_email' %}" method="post"> {% endcomment %}
+  {% comment %} <form action="{% url 'email-automation' %}" method="post">
+    {% csrf_token %}
+    <button type="submit" style="padding:10px 20px; background:#17a2b8; color:#fff; border:none; border-radius:5px;">
+        Send Test Subscription Email
+    </button>
+</form> {% endcomment %}
+
+  <div>
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+      <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card stat-card bg-primary text-white h-100">
+          <div class="card-body d-flex align-items-center">
+            <div class="flex-grow-1">
+              <h5 class="card-title h6 mb-1 opacity-75">Emails Processed</h5>
+              <h2 class="mb-0" id="totalSentEmailsCount">0</h2>
+              <!-- example static value -->
+            </div>
+            <div class="ms-3">
+              <i class="bi-envelope-check fs-1 opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card stat-card bg-success text-white h-100">
+          <div class="card-body d-flex align-items-center">
+            <div class="flex-grow-1">
+              <h5 class="card-title h6 mb-1 opacity-75">Active Workflows</h5>
+              <h2 class="mb-0" id="workflowsCount">0</h2>
+            </div>
+            <div class="ms-3">
+              <i class="bi-diagram-3-fill fs-1 opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card stat-card bg-info text-white h-100">
+          <div class="card-body d-flex align-items-center">
+            <div class="flex-grow-1">
+              <h5 class="card-title h6 mb-1 opacity-75">Email Templates</h5>
+              <h2 class="mb-0"id="templatesCount">0</h2>
+            </div>
+            <div class="ms-3">
+              <i class="bi-envelope-paper-fill fs-1 opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card stat-card bg-warning text-white h-100">
+          <div class="card-body d-flex align-items-center">
+            <div class="flex-grow-1">
+              <h5 class="card-title h6 mb-1 opacity-75">Sending Times</h5>
+              <h2 class="mb-0" id="sendingTimesCount">0</h2>
+            </div>
+            <div class="ms-3">
+              <i class="bi-clock-fill fs-1 opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+<!-- Email Workflow Status Charts -->
+<div class="row mb-4">
+  <!-- Processing Queue Chart -->
+  <div class="col-lg-3 col-md-6 mb-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body text-center">
+        <div class="chart-container position-relative mb-3">
+          <canvas id="processingChart" width="120" height="120"></canvas>
+          <div class="chart-center-text position-absolute top-50 start-50 translate-middle">
+            <h3 class="mb-0" id="processingCount">0</h3>
+            <small class="text-muted">In Queue</small>
+          </div>
+        </div>
+        <h6 class="card-title text-warning">
+          <i class="bi bi-hourglass-split me-2"></i>Processing
+        </h6>
+        <p class="text-muted small mb-0">Emails being processed</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sent Emails Chart -->
+  <div class="col-lg-3 col-md-6 mb-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body text-center">
+        <div class="chart-container position-relative mb-3">
+          <canvas id="sentChart" width="120" height="120"></canvas>
+          <div class="chart-center-text position-absolute top-50 start-50 translate-middle">
+            <h3 class="mb-0" id="sentCount">0</h3>
+            <small class="text-muted">Sent</small>
+          </div>
+        </div>
+        <h6 class="card-title text-success">
+          <i class="bi bi-check-circle me-2"></i>Successful
+        </h6>
+        <p class="text-muted small mb-0">Successfully sent emails</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Failed Emails Chart -->
+  <div class="col-lg-3 col-md-6 mb-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body text-center">
+        <div class="chart-container position-relative mb-3">
+          <canvas id="failedChart" width="120" height="120"></canvas>
+          <div class="chart-center-text position-absolute top-50 start-50 translate-middle">
+            <h3 class="mb-0" id="failedCount">0</h3>
+            <small class="text-muted">Failed</small>
+          </div>
+        </div>
+        <h6 class="card-title text-danger">
+          <i class="bi bi-x-circle me-2"></i>Failed
+        </h6>
+        <p class="text-muted small mb-0">Failed delivery attempts</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overall Report Chart -->
+  <div class="col-lg-3 col-md-6 mb-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body text-center">
+        <div class="chart-container position-relative mb-3">
+          <canvas id="overallChart" width="120" height="120"></canvas>
+          <div class="chart-center-text position-absolute top-50 start-50 translate-middle">
+            <h3 class="mb-0" id="totalEmailsCount">0</h3>
+            <small class="text-muted">Total</small>
+          </div>
+        </div>
+        <h6 class="card-title text-info">
+          <i class="bi bi-bar-chart me-2"></i>Overview
+        </h6>
+        <p class="text-muted small mb-0">Complete workflow status</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Enhanced Analytics Row -->
+<div class="row mb-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-graph-up me-2"></i>Email Performance Analytics
+        </h5>
+        <div class="btn-group" role="group">
+          <button type="button" class="btn btn-sm btn-outline-primary active" id="weeklyBtn">7 Days</button>
+          <button type="button" class="btn btn-sm btn-outline-primary" id="monthlyBtn">30 Days</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="performanceChart" height="80"></canvas>
+      </div>
+    </div>
+     <div class="row">
+      <!-- Recent Abandoned Cart Emails -->
+      <div class="col-lg-12 mt-4">
+        <div class="card">
+          <div
+            class="card-header d-flex justify-content-between align-items-center"
+          >
+            <h5 class="card-title mb-0">Automation Emails</h5>
+            <a
+              href="{% url 'abondoned' %}"
+              class="btn btn-outline-primary btn-sm"
+              >View All</a
+            >
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Reason</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="abandonedEmailsTableBody">
+                  <!-- Rows will be inserted here dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-pie-chart me-2"></i>Email Status Distribution
+        </h5>
+      </div>
+      <div class="card-body">
+        <canvas id="distributionChart" height="200"></canvas>
+        <div class="mt-3">
+          <div class="row text-center">
+            <div class="col-6">
+              <div class="border-end">
+                <h6 class="text-success mb-1" id="successRate">0%</h6>
+                <small class="text-muted">Success Rate</small>
+              </div>
+            </div>
+            <div class="col-6">
+              <h6 class="text-danger mb-1" id="failureRate">0%</h6>
+              <small class="text-muted">Failure Rate</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+   
+  </div>
+</div>
+
+<!-- Email Details Modal -->
+    <div
+      class="modal fade"
+      id="emailDetailsModal"
+      tabindex="-1"
+      aria-labelledby="emailDetailsModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg  modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="emailDetailsModalLabel">
+              Email Details
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body" id="modalBodyContent">
+            <!-- Filled by JS -->
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-danger"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+   <script>
+  const BASE_URL = window.location.origin;
+
+  async function fetchAbandonedCartEmails() {
+    try {
+      const response = await fetch(`${BASE_URL}/api/v1/emails/abandoned-emails/`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      const result = await response.json();
+      document.getElementById('workflowsCount').textContent = result.data.workflows_count ?? 0;
+      document.getElementById('templatesCount').textContent = result.data.email_template_count ?? 0;
+      document.getElementById('sendingTimesCount').textContent = result.data.sending_times_count ?? 0;
+      document.getElementById('totalSentEmailsCount').textContent = result.data.total_sent_emails_count ?? 0;
+      const emails = result.data.results; // Adjust if your API response key is different
+
+      const tbody = document.getElementById('abandonedEmailsTableBody');
+      tbody.innerHTML = ''; // Clear existing rows
+
+      // Store emails globally for access in click handlers
+      window.abandonedCartEmails = emails;
+
+      const reasonMap = {
+        subscription: { text: 'Subscription', color: 'bg-info' },
+        add_to_cart: { text: 'Add to Cart', color: 'bg-warning text-dark' },
+        checkout: { text: 'Checkout', color: 'bg-danger' },
+        other: { text: 'Other', color: 'bg-info' }
+      };
+
+      emails.forEach(emailObj => {
+        const formattedDate = formatDateDMY(emailObj.created_at)
+
+        const reasonKey = emailObj.sending_reason.toLowerCase();
+        const reason = reasonMap[reasonKey] || reasonMap.other;
+
+        const row = `
+          <tr>
+            <td><i class="bi bi-envelope me-2 text-muted"></i>${emailObj.email}</td>
+            <td><span class="badge ${reason.color}">${reason.text}</span></td>
+            <td class="text-muted">${formattedDate}</td>
+            <td>
+              <button 
+                class="btn btn-sm btn-outline-secondary view-details-btn" 
+                data-id="${emailObj.id}" 
+                title="View Details"
+                type="button"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+
+        tbody.insertAdjacentHTML('beforeend', row);
+      });
+
+      // Attach click handlers after rows are rendered
+      document.querySelectorAll('.view-details-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          const emailId = button.getAttribute('data-id');
+          
+          const email = window.abandonedCartEmails.find(e => e.id == emailId);
+          
+          if (email) {
+            showEmailDetails(email);
+          }
+        });
+      });
+
+    } catch (error) {
+      console.error('Failed to fetch abandoned cart emails:', error);
+    }
+  }
+
+  function showEmailDetails(email) {
+    
+    const modalBodyContent = document.getElementById('modalBodyContent');
+
+    const badgeClass =
+      email.sending_reason.toLowerCase() === 'checkout'
+        ? 'bg-danger'
+        : email.sending_reason.toLowerCase() === 'add_to_cart'
+        ? 'bg-warning text-dark'
+        : email.sending_reason.toLowerCase() === 'subscription'
+        ? 'bg-primary'
+        : 'bg-info';
+
+    let sendingDataHTML = '';
+    let hasSendingData = false;
+
+    
+    if (email.sending_reason.toLowerCase() !== 'subscription') {
+      if (Array.isArray(email.courses) && email.courses.length > 0) {
+        hasSendingData = true;
+        sendingDataHTML = '<div class="course-list">';
+        email.courses.forEach(course => {
+          
+          sendingDataHTML += `
+            <div class="course-card mt-3" style="display:flex; gap:15px !important; margin:10px; align-items:center;">
+            <img src="${course.course_image}" alt="${course.title}" style="width:80px; height:80px; object-fit:cover; border-radius:5px;" />
+            <div>
+              <h5 style="margin:0;">${course.title}</h5>
+              <p style="margin:0;"><strong>Price:</strong> $${course.regular_price}</p>
+            </div>
+          </div>
+          `;
+        });
+        sendingDataHTML += '</div>';
+      } else if (email.data && !Array.isArray(email.data)) {
+        hasSendingData = true;
+        sendingDataHTML = `<pre>${JSON.stringify(email.data, null, 2)}</pre>`;
+      }
+    }
+
+    modalBodyContent.innerHTML = `
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <strong>Email:</strong>
+          <p class="mb-0">${email.email}</p>
+        </div>
+        <div class="col-md-6">
+          <strong>Sending Reason:</strong>
+          <p class="mb-0">
+            <span class="badge ${badgeClass}">${email.sending_reason}</span>
+          </p>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-12">
+          <strong>Created Date:</strong>
+          <p class="mb-0">${new Date(email.created_at).toLocaleString()}</p>
+        </div>
+      </div>
+      ${hasSendingData ? `<div class="mb-3"><strong>Course Data:</strong>${sendingDataHTML}</div>` : ''}
+    `;
+
+    const emailDetailsModal = new bootstrap.Modal(document.getElementById('emailDetailsModal'));
+    emailDetailsModal.show();
+  }
+
+  window.addEventListener('load', fetchAbandonedCartEmails);
+</script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+function formatDateDMY(dateString) {
+  const date = new Date(dateString);
+  const day = String(date.getDate()).padStart(2, '0');      // Day with leading zero
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Month with leading zero
+  const year = date.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+
+let processingChart, sentChart, failedChart, overallChart, performanceChart, distributionChart;
+
+// Chart configuration
+const chartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      display: false
+    },
+    tooltip: {
+      enabled: false
+    }
+  },
+  cutout: '75%',
+  animation: {
+    animateRotate: true,
+    duration: 1000
+  }
+};
+
+// Initialize circular progress charts
+function initializeCharts() {
+  // Processing Chart
+  const processingCtx = document.getElementById('processingChart').getContext('2d');
+  processingChart = new Chart(processingCtx, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [0, 100],
+        backgroundColor: ['#ffc107', '#e9ecef'],
+        borderWidth: 0
+      }]
+    },
+    options: chartOptions
+  });
+
+  // Sent Chart
+  const sentCtx = document.getElementById('sentChart').getContext('2d');
+  sentChart = new Chart(sentCtx, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [0, 100],
+        backgroundColor: ['#198754', '#e9ecef'],
+        borderWidth: 0
+      }]
+    },
+    options: chartOptions
+  });
+
+  // Failed Chart
+  const failedCtx = document.getElementById('failedChart').getContext('2d');
+  failedChart = new Chart(failedCtx, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [0, 100],
+        backgroundColor: ['#dc3545', '#e9ecef'],
+        borderWidth: 0
+      }]
+    },
+    options: chartOptions
+  });
+
+  // Overall Chart
+  const overallCtx = document.getElementById('overallChart').getContext('2d');
+  overallChart = new Chart(overallCtx, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [0, 100],
+        backgroundColor: ['#0dcaf0', '#e9ecef'],
+        borderWidth: 0
+      }]
+    },
+    options: chartOptions
+  });
+
+  // Performance Line Chart
+  const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+  performanceChart = new Chart(performanceCtx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: 'Sent',
+          data: [],
+          borderColor: '#198754',
+          backgroundColor: 'rgba(25, 135, 84, 0.1)',
+          tension: 0.4,
+          fill: true
+        },
+        {
+          label: 'Failed',
+          data: [],
+          borderColor: '#dc3545',
+          backgroundColor: 'rgba(220, 53, 69, 0.1)',
+          tension: 0.4,
+          fill: true
+        },
+        {
+          label: 'Processing',
+          data: [],
+          borderColor: '#ffc107',
+          backgroundColor: 'rgba(255, 193, 7, 0.1)',
+          tension: 0.4,
+          fill: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: {
+            color: 'rgba(0,0,0,0.1)'
+          }
+        },
+        x: {
+          grid: {
+            display: false
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            usePointStyle: true,
+            padding: 20
+          }
+        }
+      },
+      interaction: {
+        intersect: false,
+        mode: 'index'
+      }
+    }
+  });
+
+  // Distribution Pie Chart
+  const distributionCtx = document.getElementById('distributionChart').getContext('2d');
+  distributionChart = new Chart(distributionCtx, {
+    type: 'pie',
+    data: {
+      labels: ['Sent', 'Failed', 'Processing', 'Other'],
+      datasets: [{
+        data: [0, 0, 0, 0],
+        backgroundColor: ['#198754', '#dc3545', '#ffc107', '#6c757d'],
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 15,
+            usePointStyle: true
+          }
+        }
+      }
+    }
+  });
+}
+
+// Update circular chart
+function updateCircularChart(chart, value, total = 100) {
+  const percentage = total > 0 ? (value / total) * 100 : 0;
+  chart.data.datasets[0].data = [percentage, 100 - percentage];
+  chart.update('none');
+}
+
+// Fetch workflow statistics
+async function fetchWorkflowStatistics() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/v1/emails/workflow-stats/`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+    const result = await response.json();
+    const data = result.data;
+
+    // Update counts
+    document.getElementById('processingCount').textContent = data.processing_count || 0;
+    document.getElementById('sentCount').textContent = data.sent_count || 0;
+    document.getElementById('failedCount').textContent = data.failed_count || 0;
+    document.getElementById('totalEmailsCount').textContent = data.total_count || 0;
+
+    const total = data.total_count || 1; // Prevent division by zero
+
+    // Update circular charts
+    updateCircularChart(processingChart, data.processing_count || 0, total);
+    updateCircularChart(sentChart, data.sent_count || 0, total);
+    updateCircularChart(failedChart, data.failed_count || 0, total);
+    updateCircularChart(overallChart, data.total_count || 0, 100);
+
+    // Update success/failure rates
+    const successRate = data.success_rate || 0;
+    const failureRate = data.failure_rate || 0;
+    document.getElementById('successRate').textContent = `${successRate}%`;
+    document.getElementById('failureRate').textContent = `${failureRate}%`;
+
+    // Update distribution chart
+    distributionChart.data.datasets[0].data = [
+      data.sent_count || 0,
+      data.failed_count || 0,
+      data.processing_count || 0,
+      (data.other_count || 0)
+    ];
+    distributionChart.update();
+
+    // Update performance chart with actual API data
+    updatePerformanceChart(data.daily_stats);
+
+  } catch (error) {
+    console.error('Failed to fetch workflow statistics:', error);
+    // Set default values on error
+    ['processingCount', 'sentCount', 'failedCount', 'totalEmailsCount'].forEach(id => {
+      document.getElementById(id).textContent = '0';
+    });
+    
+    // Update performance chart with fallback data
+    updatePerformanceChart();
+  }
+}
+
+// Update performance chart with dynamic data from API
+function updatePerformanceChart(dailyStatsData = null) {
+  const labels = [];
+  const sentData = [];
+  const failedData = [];
+  const processingData = [];
+
+  if (dailyStatsData && dailyStatsData.length > 0) {
+    // Use actual API data
+    dailyStatsData.forEach(dayData => {
+      const date = new Date(dayData.date);
+      labels.push(date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+      sentData.push(dayData.sent || 0);
+      failedData.push(dayData.failed || 0);
+      processingData.push(dayData.processing || 0);
+    });
+  } else {
+    // Fallback to sample data if API data is not available
+    const days = 7;
+    for (let i = days - 1; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      labels.push(date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+      
+      // Sample data as fallback
+      sentData.push(0);
+      failedData.push(0);
+      processingData.push(0);
+    }
+  }
+
+  performanceChart.data.labels = labels;
+  performanceChart.data.datasets[0].data = sentData;
+  performanceChart.data.datasets[1].data = failedData;
+  performanceChart.data.datasets[2].data = processingData;
+  performanceChart.update('active');
+}
+
+// Fetch monthly workflow statistics (30 days)
+async function fetchMonthlyWorkflowStatistics() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/v1/emails/workflow-stats/?period=30`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+    const result = await response.json();
+    const data = result.data;
+
+    // Update performance chart with monthly data
+    updatePerformanceChart(data.daily_stats);
+
+  } catch (error) {
+    console.error('Failed to fetch monthly workflow statistics:', error);
+    // Update performance chart with fallback data
+    updatePerformanceChart();
+  }
+}
+
+// Event listeners for time period buttons
+document.getElementById('weeklyBtn').addEventListener('click', function() {
+  document.getElementById('monthlyBtn').classList.remove('active');
+  this.classList.add('active');
+  // Fetch fresh data for weekly view
+  fetchWorkflowStatistics();
+});
+
+document.getElementById('monthlyBtn').addEventListener('click', function() {
+  document.getElementById('weeklyBtn').classList.remove('active');
+  this.classList.add('active');
+  // Fetch 30-day data - you can modify the API to accept a 'period' parameter
+  fetchMonthlyWorkflowStatistics();
+});
+
+// Initialize everything when page loads
+document.addEventListener('DOMContentLoaded', function() {
+  initializeCharts();
+  fetchWorkflowStatistics();
+  
+  // Refresh data every 30 seconds
+  setInterval(fetchWorkflowStatistics, 30000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,935 @@
+{% extends 'lms_admin/base.html' %}
+{% block title %}Email Dashboard - Tech With Rathan{% endblock %}
+{% load static %} 
+{% block content %}
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --card-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+    
+    .stat-card {
+        border-radius: 16px;
+        border: none;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    
+    .stat-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .stat-icon {
+        background: rgba(255,255,255,0.2);
+        padding: 12px;
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .glass-card {
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(102, 126, 234, 0.05);
+        cursor: pointer;
+    }
+    
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 0.85rem;
+    }
+    
+    .btn-gradient {
+        background: var(--primary-gradient);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .modal-content {
+        border-radius: 16px;
+        border: none;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+    }
+    
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .animate-in {
+        animation: slideInUp 0.5s ease-out;
+    }
+    
+    .nav-pills-custom .nav-link {
+        border-radius: 10px;
+        padding: 10px 20px;
+        margin-right: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .nav-pills-custom .nav-link.active {
+        background: var(--primary-gradient);
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    .loading-overlay.show {
+        display: flex;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner-border text-light" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="mb-4 animate-in">
+        <ul class="nav nav-pills nav-pills-custom">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" onclick="showTab(event, 'dashboard')">
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showTab(event, 'campaigns')">
+                    <i class="bi bi-envelope-fill me-2"></i>Campaigns
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showTab(event, 'create')">
+                    <i class="bi bi-plus-circle-fill me-2"></i>Create Campaign
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showTab(event, 'analytics')">
+                    <i class="bi bi-graph-up me-2"></i>Analytics
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard-tab" class="tab-content">
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-4 animate-in">
+            <div class="col-md-3">
+                <div class="card stat-card text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <p class="mb-1 opacity-75 small">Total Sent</p>
+                                <h2 class="mb-0 fw-bold" id="stat-sent">0</h2>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="bi bi-send-fill" style="font-size: 1.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center small">
+                            <i class="bi bi-graph-up-arrow me-1"></i>
+                            <span>Last 30 days</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <p class="mb-1 opacity-75 small">Opened</p>
+                                <h2 class="mb-0 fw-bold" id="stat-opened">0</h2>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="bi bi-eye-fill" style="font-size: 1.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center small">
+                            <span id="open-rate">0%</span><span class="ms-1">open rate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <p class="mb-1 opacity-75 small">Clicked</p>
+                                <h2 class="mb-0 fw-bold" id="stat-clicked">0</h2>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="bi bi-cursor-fill" style="font-size: 1.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center small">
+                            <span id="click-rate">0%</span><span class="ms-1">click rate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card text-white" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <p class="mb-1 opacity-75 small">Failed</p>
+                                <h2 class="mb-0 fw-bold" id="stat-failed">0</h2>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="bi bi-x-circle-fill" style="font-size: 1.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center small">
+                            <span>Delivery issues</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4 animate-in">
+            <div class="col-lg-8">
+                <div class="card glass-card">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-4 fw-bold">Performance Trend (Last 30 Days)</h5>
+                        <div class="chart-container">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card glass-card">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-4 fw-bold">Email Engagement</h5>
+                        <div class="chart-container">
+                            <canvas id="engagementChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Campaigns Table -->
+        <div class="card glass-card animate-in">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title mb-0 fw-bold">Recent Campaigns</h5>
+                    <button class="btn btn-gradient btn-sm" onclick="showTab(event, 'campaigns')">
+                        View All
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #e5e7eb;">
+                                <th class="border-0 pb-3">Campaign</th>
+                                <th class="border-0 pb-3">Type</th>
+                                <th class="border-0 pb-3">Sent</th>
+                                <th class="border-0 pb-3">Opened</th>
+                                <th class="border-0 pb-3">Clicked</th>
+                                <th class="border-0 pb-3">Date</th>
+                                <th class="border-0 pb-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-campaigns-table">
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Campaigns Tab -->
+    <div id="campaigns-tab" class="tab-content" style="display:none;">
+        <div class="card glass-card animate-in">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title mb-0 fw-bold">All Campaigns</h5>
+                    <button class="btn btn-gradient" onclick="showTab(event, 'create')">
+                        <i class="bi bi-plus-circle me-1"></i> New Campaign
+                    </button>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="search-campaigns" 
+                               placeholder="Search campaigns..." onkeyup="filterCampaigns()">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="filter-type" onchange="filterCampaigns()">
+                            <option value="">All Types</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="announcement">Announcement</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="filter-status" onchange="filterCampaigns()">
+                            <option value="">All Status</option>
+                            <option value="draft">Draft</option>
+                            <option value="sending">Sending</option>
+                            <option value="completed">Completed</option>
+                            <option value="failed">Failed</option>
+                            <option value="paused">Paused</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #e5e7eb;">
+                                <th class="border-0 pb-3">Campaign</th>
+                                <th class="border-0 pb-3">Type</th>
+                                <th class="border-0 pb-3">Recipients</th>
+                                <th class="border-0 pb-3">Sent</th>
+                                <th class="border-0 pb-3">Opened</th>
+                                <th class="border-0 pb-3">Clicked</th>
+                                <th class="border-0 pb-3">Failed</th>
+                                <th class="border-0 pb-3">Date</th>
+                                <th class="border-0 pb-3">Status</th>
+                                <th class="border-0 pb-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-campaigns-table">
+                            <tr>
+                                <td colspan="10" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Campaign Tab -->
+    <div id="create-tab" class="tab-content" style="display:none;">
+        <div class="card glass-card animate-in">
+            <div class="card-body p-4">
+                <h5 class="card-title mb-4 fw-bold">
+                    <i class="bi bi-plus-circle me-2"></i>Create New Campaign
+                </h5>
+                <form id="campaign-form" onsubmit="createCampaign(event)">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Campaign Title *</label>
+                            <input type="text" class="form-control" id="campaign-title" 
+                                   required placeholder="e.g., Spring Sale 2026">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Email Type *</label>
+                            <select class="form-select" id="campaign-type" required>
+                                <option value="">Select Type</option>
+                                <option value="marketing">Marketing</option>
+                                <option value="announcement">Announcement</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Subject *</label>
+                        <input type="text" class="form-control" id="campaign-subject" 
+                               required placeholder="Enter email subject">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Batch Size</label>
+                            <input type="number" class="form-control" id="batch-size" 
+                                   value="20" min="1" max="100" required>
+                            <small class="text-muted">Emails to send per batch (1-100)</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Batch Delay (seconds)</label>
+                            <input type="number" class="form-control" id="batch-delay" 
+                                   value="60" min="30" max="600" required>
+                            <small class="text-muted">Delay between batches (30-600 seconds)</small>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-collection-fill text-danger me-2"></i>Select Batches *
+                        </label>
+                        <select class="form-select" id="batch-select" multiple required size="6">
+                            <option disabled>Loading batches...</option>
+                        </select>
+                        <small class="text-muted">
+                            Hold <strong>Ctrl</strong> (Windows) or <strong>Cmd</strong> (Mac) to select multiple batches
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Body *</label>
+                        <textarea class="form-control" id="campaign-body" rows="12" 
+                                  required placeholder="Enter email content (HTML supported)"></textarea>
+                        <small class="text-muted">
+                            HTML is supported. You can use {{first_name}}, {{last_name}}, {{email}} for personalization
+                        </small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-gradient">
+                            <i class="bi bi-send-fill me-2"></i>Send Campaign
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary">
+                            <i class="bi bi-save-fill me-2"></i>Save as Draft
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div id="analytics-tab" class="tab-content" style="display:none;">
+        <div class="row g-4 animate-in">
+            <div class="col-12">
+                <div class="card glass-card">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-4 fw-bold">Campaign Performance Comparison</h5>
+                        <div style="height: 400px;">
+                            <canvas id="analyticsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Global variables
+const API_URL = 'http://127.0.0.1:8000/api/v1';  // Updated to match your centralized URL name
+let allCampaigns = [];
+let dashboardData = null;
+let charts = {};
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadBatches();
+    loadDashboardData();
+});
+
+// ==================== API Functions ====================
+async function apiRequest(endpoint, method = 'GET', data = null) {
+    const options = {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    };
+    
+    if (data) {
+        options.body = JSON.stringify(data);
+    }
+    
+    try {
+        const response = await fetch(`${API_URL}${endpoint}`, options);
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Request failed');
+        }
+        return await response.json();
+    } catch (error) {
+        console.error('API Error:', error);
+        showNotification(error.message, 'error');
+        throw error;
+    }
+}
+
+// ==================== Load Functions ====================
+async function loadBatches() {
+    try {
+        const batches = await apiRequest('/get-batch/');  // Updated endpoint
+        const select = document.getElementById('batch-select');
+        select.innerHTML = '';
+        
+        if (!batches.length) {
+            select.innerHTML = '<option disabled>No batches found</option>';
+            return;
+        }
+        
+        batches.forEach(batch => {
+            const option = document.createElement('option');
+            option.value = batch.id;
+            option.textContent = `${batch.name} (${batch.enrollment_count} students)`;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Error loading batches:', error);
+    }
+}
+
+async function loadDashboardData() {
+    try {
+        showLoading(true);
+        dashboardData = await apiRequest('/campaigns/dashboard-stats/');  // Updated endpoint
+        
+        // Update stat cards
+        document.getElementById('stat-sent').textContent = dashboardData.total_sent.toLocaleString();
+        document.getElementById('stat-opened').textContent = dashboardData.total_opened.toLocaleString();
+        document.getElementById('stat-clicked').textContent = dashboardData.total_clicked.toLocaleString();
+        document.getElementById('stat-failed').textContent = dashboardData.total_failed.toLocaleString();
+        document.getElementById('open-rate').textContent = dashboardData.open_rate + '%';
+        document.getElementById('click-rate').textContent = dashboardData.click_rate + '%';
+        
+        // Load recent campaigns table
+        loadRecentCampaigns(dashboardData.recent_campaigns);
+        
+        // Initialize charts
+        initializeCharts(dashboardData);
+        
+        showLoading(false);
+    } catch (error) {
+        console.error('Error loading dashboard:', error);
+        showLoading(false);
+    }
+}
+
+async function loadAllCampaigns() {
+    try {
+        showLoading(true);
+        const data = await apiRequest('/campaigns/');
+        allCampaigns = data.results || data;
+        displayAllCampaigns(allCampaigns);
+        showLoading(false);
+    } catch (error) {
+        console.error('Error loading campaigns:', error);
+        showLoading(false);
+    }
+}
+
+// ==================== Display Functions ====================
+function loadRecentCampaigns(campaigns) {
+    const tbody = document.getElementById('recent-campaigns-table');
+    tbody.innerHTML = '';
+    
+    if (!campaigns || campaigns.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4">No campaigns found</td></tr>';
+        return;
+    }
+    
+    campaigns.forEach(campaign => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+                <div class="fw-semibold">${campaign.title}</div>
+                <small class="text-muted">${campaign.subject}</small>
+            </td>
+            <td><span class="badge bg-primary">${campaign.email_type}</span></td>
+            <td>${campaign.total_sent}</td>
+            <td>${campaign.total_opened || 0}</td>
+            <td>${campaign.total_clicked || 0}</td>
+            <td>${new Date(campaign.created_at).toLocaleDateString()}</td>
+            <td>${getStatusBadge(campaign.status)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function displayAllCampaigns(campaigns) {
+    const tbody = document.getElementById('all-campaigns-table');
+    tbody.innerHTML = '';
+    
+    if (!campaigns || campaigns.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4">No campaigns found</td></tr>';
+        return;
+    }
+    
+    campaigns.forEach(campaign => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+                <div class="fw-semibold">${campaign.title}</div>
+                <small class="text-muted">${campaign.subject}</small>
+            </td>
+            <td><span class="badge bg-primary">${campaign.email_type}</span></td>
+            <td>${campaign.total_recipients}</td>
+            <td>${campaign.total_sent}</td>
+            <td>${campaign.total_opened || 0}</td>
+            <td>${campaign.total_clicked || 0}</td>
+            <td>${campaign.total_failed}</td>
+            <td>${new Date(campaign.created_at).toLocaleDateString()}</td>
+            <td>${getStatusBadge(campaign.status)}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="viewCampaign(${campaign.id})">
+                    <i class="bi bi-eye"></i>
+                </button>
+                ${campaign.status === 'failed' ? `
+                    <button class="btn btn-sm btn-outline-warning" onclick="retryCampaign(${campaign.id})">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                ` : ''}
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function getStatusBadge(status) {
+    const badges = {
+        'draft': '<span class="badge bg-secondary">Draft</span>',
+        'sending': '<span class="badge bg-info">Sending</span>',
+        'completed': '<span class="badge bg-success">Completed</span>',
+        'failed': '<span class="badge bg-danger">Failed</span>',
+        'paused': '<span class="badge bg-warning">Paused</span>'
+    };
+    return badges[status] || '<span class="badge bg-secondary">Unknown</span>';
+}
+
+// ==================== Chart Functions ====================
+function initializeCharts(data) {
+    // Destroy existing charts
+    Object.values(charts).forEach(chart => {
+        if (chart) chart.destroy();
+    });
+    
+    // Performance Chart
+    const perfCtx = document.getElementById('performanceChart');
+    if (perfCtx && data.performance_trend) {
+        const labels = data.performance_trend.map(d => new Date(d.day).toLocaleDateString());
+        
+        charts.performance = new Chart(perfCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Sent',
+                        data: data.performance_trend.map(d => d.sent),
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true
+                    },
+                    {
+                        label: 'Opened',
+                        data: data.performance_trend.map(d => d.opened),
+                        borderColor: 'rgb(16, 185, 129)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true
+                    },
+                    {
+                        label: 'Clicked',
+                        data: data.performance_trend.map(d => d.clicked),
+                        borderColor: 'rgb(245, 158, 11)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+    }
+    
+    // Engagement Chart
+    const engCtx = document.getElementById('engagementChart');
+    if (engCtx) {
+        charts.engagement = new Chart(engCtx.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Opened', 'Clicked', 'Not Opened'],
+                datasets: [{
+                    data: [
+                        data.total_opened,
+                        data.total_clicked,
+                        data.total_sent - data.total_opened
+                    ],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(107, 114, 128, 0.5)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+    
+    // Analytics Chart
+    const analyticsCtx = document.getElementById('analyticsChart');
+    if (analyticsCtx && data.campaign_stats) {
+        const topCampaigns = data.campaign_stats.slice(0, 10);
+        
+        charts.analytics = new Chart(analyticsCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: topCampaigns.map(c => c.title.substring(0, 30)),
+                datasets: [
+                    {
+                        label: 'Sent',
+                        data: topCampaigns.map(c => c.sent_count),
+                        backgroundColor: 'rgba(59, 130, 246, 0.8)'
+                    },
+                    {
+                        label: 'Opened',
+                        data: topCampaigns.map(c => c.opened_count),
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)'
+                    },
+                    {
+                        label: 'Clicked',
+                        data: topCampaigns.map(c => c.clicked_count),
+                        backgroundColor: 'rgba(245, 158, 11, 0.8)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+}
+
+// ==================== Form Functions ====================
+async function createCampaign(event) {
+    event.preventDefault();
+    
+    const selectedOptions = document.getElementById('batch-select').selectedOptions;
+    const batchIds = Array.from(selectedOptions).map(opt => parseInt(opt.value));
+    
+    if (batchIds.length === 0) {
+        showNotification('Please select at least one batch', 'error');
+        return;
+    }
+    
+    const campaignData = {
+        title: document.getElementById('campaign-title').value,
+        email_type: document.getElementById('campaign-type').value,
+        subject: document.getElementById('campaign-subject').value,
+        body: document.getElementById('campaign-body').value,
+        batch_size: parseInt(document.getElementById('batch-size').value),
+        batch_delay: parseInt(document.getElementById('batch-delay').value),
+        batch_ids: batchIds
+    };
+    
+    try {
+        showLoading(true);
+        const result = await apiRequest('/campaigns/create/', 'POST', campaignData);
+        
+        showNotification('Campaign created successfully! Emails are being sent.', 'success');
+        
+        // Reset form
+        document.getElementById('campaign-form').reset();
+        
+        // Switch to campaigns tab
+        setTimeout(() => {
+            showTab(null, 'campaigns');
+            loadAllCampaigns();
+        }, 2000);
+        
+        showLoading(false);
+    } catch (error) {
+        showLoading(false);
+        console.error('Error creating campaign:', error);
+    }
+}
+
+// ==================== Campaign Actions ====================
+async function viewCampaign(campaignId) {
+    try {
+        const campaign = await apiRequest(`/campaigns/${campaignId}/`);
+        const stats = await apiRequest(`/campaigns/${campaignId}/stats/`);  // Updated endpoint
+        
+        alert(`Campaign: ${campaign.title}\n\nStats:\nSent: ${stats.total_sent}\nOpened: ${stats.total_opened}\nClicked: ${stats.total_clicked}\nFailed: ${stats.total_failed}\n\nOpen Rate: ${stats.open_rate}%\nClick Rate: ${stats.click_rate}%`);
+    } catch (error) {
+        console.error('Error viewing campaign:', error);
+    }
+}
+
+async function retryCampaign(campaignId) {
+    if (!confirm('Retry sending failed emails for this campaign?')) {
+        return;
+    }
+    
+    try {
+        showLoading(true);
+        await apiRequest(`/campaigns/${campaignId}/retry-failed/`, 'POST');  // Updated endpoint
+        showNotification('Retrying failed emails...', 'success');
+        showLoading(false);
+        
+        // Reload campaigns after delay
+        setTimeout(() => loadAllCampaigns(), 2000);
+    } catch (error) {
+        showLoading(false);
+        console.error('Error retrying campaign:', error);
+    }
+}
+
+// ==================== Filter Functions ====================
+function filterCampaigns() {
+    const searchTerm = document.getElementById('search-campaigns').value.toLowerCase();
+    const typeFilter = document.getElementById('filter-type').value;
+    const statusFilter = document.getElementById('filter-status').value;
+    
+    const filtered = allCampaigns.filter(campaign => {
+        const matchesSearch = campaign.title.toLowerCase().includes(searchTerm) ||
+                            campaign.subject.toLowerCase().includes(searchTerm);
+        const matchesType = !typeFilter || campaign.email_type === typeFilter;
+        const matchesStatus = !statusFilter || campaign.status === statusFilter;
+        
+        return matchesSearch && matchesType && matchesStatus;
+    });
+    
+    displayAllCampaigns(filtered);
+}
+
+// ==================== Tab Management ====================
+function showTab(event, tabName) {
+    if (event) event.preventDefault();
+    
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.style.display = 'none';
+    });
+    
+    // Show selected tab
+    const selectedTab = document.getElementById(tabName + '-tab');
+    if (selectedTab) {
+        selectedTab.style.display = 'block';
+    }
+    
+    // Update active link
+    document.querySelectorAll('.nav-pills .nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    if (event && event.target) {
+        event.target.classList.add('active');
+    }
+    
+    // Load data for specific tabs
+    switch(tabName) {
+        case 'campaigns':
+            loadAllCampaigns();
+            break;
+        case 'analytics':
+            if (dashboardData) {
+                initializeCharts(dashboardData);
+            }
+            break;
+    }
+}
+
+// ==================== Utility Functions ====================
+function showLoading(show) {
+    const overlay = document.getElementById('loadingOverlay');
+    if (show) {
+        overlay.classList.add('show');
+    } else {
+        overlay.classList.remove('show');
+    }
+}
+
+function showNotification(message, type = 'info') {
+    const alertClass = type === 'error' ? 'alert-danger' : type === 'success' ? 'alert-success' : 'alert-info';
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed top-0 end-0 m-3" role="alert" style="z-index: 10000;">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', alertHtml);
+    
+    // Auto dismiss after 5 seconds
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            if (alert.textContent.includes(message)) {
+                alert.remove();
+            }
+        });
+    }, 5000);
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,481 @@
+{% extends 'lms_admin/base.html' %}
+{% block title %}Abandoned Email - Tech With Rathan{% endblock %}
+ {% load static %} 
+ {% block content %}
+
+<div class="page-content-wrapper border">
+  <style>
+      .json-viewer {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        font-family: monospace;
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      .course-card {
+      {% comment %} background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); {% endcomment %}
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .course-card img {
+      width: 120px;
+      height: auto;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .course-card h5 {
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #f8f9fa; /* dark slate */
+    }
+    .course-card p {
+      font-size: 1rem;
+      color: #f8f9fa;
+    }
+    .pagination {
+      font-size: 0.8rem; /* smaller text */
+    }
+
+    .pagination .page-link {
+      border-radius: 4px;
+      margin: 0 2px;
+      padding: 4px 8px; /* smaller height & width */
+      color: black; /* default black text */
+      border: 1px solid #dee2e6;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .pagination .page-item.active .page-link {
+      background-color: #17a2b8;
+      border-color: #17a2b8;
+      color: white;
+    }
+
+    .pagination .page-link:hover {
+      background-color: #f1f1f1;
+      color: black;
+    }
+
+    /* Modal background overall can remain default or slightly tinted */
+  </style>
+
+  <body>
+    <div class="container my-4">
+      <!-- Filters -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="search" class="form-label">Search by Email</label>
+              <div class="input-group">
+                <span class="input-group-text"
+                  ><i class="bi bi-search"></i
+                ></span>
+                <input
+                  type="text"
+                  id="search"
+                  class="form-control"
+                  placeholder="Enter email address..."
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="filterReason" class="form-label"
+                >Filter by Reason</label
+              >
+              <select id="filterReason" class="form-select">
+                <option value="">All Reasons</option>
+                <option value="Subscription">Subscription</option>
+                <option value="Add to Cart">Add to Cart</option>
+                <option value="Checkout">Checkout</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Summary -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <p class="mb-0 text-muted" id="resultsSummary"></p>
+        </div>
+      </div>
+
+      <!-- Emails Table -->
+      <div class="card">
+        <div class="card-body">
+          <div id="tableContainer"></div>
+          <!-- Pagination -->
+          <nav
+            aria-label="Email pagination"
+            class="mt-4"
+            id="paginationContainer"
+          ></nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Details Modal -->
+    <div
+      class="modal fade"
+      id="emailDetailsModal"
+      tabindex="-1"
+      aria-labelledby="emailDetailsModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="emailDetailsModalLabel">
+              Email Details
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body" id="modalBodyContent">
+            <!-- Filled by JS -->
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-danger"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<script>
+  const itemsPerPage = 15;
+  let searchTerm = "";
+  let filterReason = "";
+  let currentPage = 1;
+  let totalPages = 1;
+  let totalItems = 0;
+
+  const searchInput = document.getElementById("search");
+  const filterSelect = document.getElementById("filterReason");
+  const resultsSummary = document.getElementById("resultsSummary");
+  const tableContainer = document.getElementById("tableContainer");
+  const paginationContainer = document.getElementById("paginationContainer");
+  const modalBodyContent = document.getElementById("modalBodyContent");
+
+  const emailDetailsModal = new bootstrap.Modal(document.getElementById("emailDetailsModal"));
+  const BASE_URL = window.location.origin;
+  
+  let abandonedCartEmails = [];
+  function formatDateDMY(dateString) {
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');      // Day with leading zero
+        const month = String(date.getMonth() + 1).padStart(2, '0'); // Month with leading zero
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+    };
+  async function fetchEmails() {
+    try {
+      const params = new URLSearchParams({
+        page: currentPage,
+        page_size: itemsPerPage,
+        search: searchTerm,
+        filter_reason: filterReason,
+      });
+
+      const response = await fetch(`${BASE_URL}/api/v1/emails/abandoned-emails/?${params.toString()}`);
+      if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+      const result = await response.json();
+      const emailsArray = result.data.results;
+
+      if (!Array.isArray(emailsArray)) throw new Error("API response data is not an array");
+
+      abandonedCartEmails = emailsArray.map(email => {
+        let sendingData = null;
+
+        if (email.sending_reason === "subscription") {
+          sendingData = email.subscriptions || null;
+        } else if (email.sending_reason === "add_to_cart" || email.sending_reason === "checkout") {
+          sendingData = email.courses || null;
+        } else {
+          sendingData = email.data || null;
+        }
+
+        return {
+          id: email.id,
+          email: email.email,
+          sendingReason: email.sending_reason.charAt(0).toUpperCase() + email.sending_reason.slice(1).replace(/_/g, " "),
+          createdDate: email.created_at,
+          sendingData: sendingData,
+        };
+      });
+
+      totalPages = result.data.pagination.total_pages;
+      totalItems = result.data.pagination.total_items;
+
+      renderTable();
+    } catch (error) {
+      tableContainer.innerHTML = `
+        <div class="alert alert-danger" role="alert">
+          Failed to load emails: ${error.message}
+        </div>`;
+      paginationContainer.innerHTML = "";
+      resultsSummary.textContent = "";
+    }
+  }
+
+  function renderTable() {
+    if (abandonedCartEmails.length === 0) {
+      resultsSummary.textContent = "No emails found";
+      tableContainer.innerHTML = `
+        <div class="text-center py-5">
+          <i class="bi bi-inbox display-4 text-muted mb-3"></i>
+          <h5 class="text-muted">No emails found</h5>
+          <p class="text-muted">Try adjusting your search criteria</p>
+        </div>`;
+      paginationContainer.innerHTML = "";
+      return;
+    }
+
+    resultsSummary.textContent = `Showing ${abandonedCartEmails.length} emails of total ${totalItems}`;
+
+    let tableHTML = `
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Sending Reason</th>
+              <th>Created Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    abandonedCartEmails.forEach(email => {
+      const badgeClass =
+        email.sendingReason.toLowerCase() === "checkout"
+          ? "bg-danger"
+          : email.sendingReason.toLowerCase() === "add to cart"
+          ? "bg-warning text-dark"
+          : "bg-info";
+
+      const createdDateStr = formatDateDMY(email.createdDate)
+
+      tableHTML += `
+        <tr>
+          <td><i class="bi bi-envelope me-2 text-muted"></i>${email.email}</td>
+          <td><span class="badge ${badgeClass}">${email.sendingReason}</span></td>
+          <td class="text-muted">${createdDateStr}</td>
+          <td class="table-actions">
+            <button class="btn btn-sm btn-outline-secondary view-details-btn" data-id="${email.id}" title="View Details">
+              <i class="bi bi-eye"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+
+    tableHTML += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    tableContainer.innerHTML = tableHTML;
+
+    renderPagination(totalPages);
+
+    // Attach event listeners for details buttons
+    document.querySelectorAll(".view-details-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        const emailId = button.getAttribute("data-id");
+        const email = abandonedCartEmails.find(e => e.id == emailId);
+        if (email) showEmailDetails(email);
+      });
+    });
+  }
+
+  function renderPagination(totalPages) {
+    if (totalPages <= 1) {
+      paginationContainer.innerHTML = "";
+      return;
+    }
+
+    let paginationHTML = `<ul class="pagination justify-content-center gap-1 mb-0">`;
+
+    // Previous Button
+    paginationHTML += `
+      <li class="page-item ${currentPage === 1 ? "disabled" : ""}">
+        <button class="page-link px-3" aria-label="Previous" ${currentPage === 1 ? "disabled" : ""}>
+          <i class="bi bi-chevron-left"></i>
+        </button>
+      </li>`;
+
+    // First page + dots
+    if (currentPage > 3) {
+      paginationHTML += `
+        <li class="page-item">
+          <button class="page-link px-3">1</button>
+        </li>
+        <li class="page-item disabled"><span class="page-link">...</span></li>`;
+    }
+
+    // Pages around current
+    const start = Math.max(1, currentPage - 2);
+    const end = Math.min(totalPages, currentPage + 2);
+
+    for (let i = start; i <= end; i++) {
+      paginationHTML += `
+        <li class="page-item ${currentPage === i ? "active" : ""}">
+          <button class="page-link px-3">${i}</button>
+        </li>`;
+    }
+
+    // Last page + dots
+    if (currentPage < totalPages - 2) {
+      paginationHTML += `
+        <li class="page-item disabled"><span class="page-link">...</span></li>
+        <li class="page-item">
+          <button class="page-link px-3">${totalPages}</button>
+        </li>`;
+    }
+
+    // Next Button
+    paginationHTML += `
+      <li class="page-item ${currentPage === totalPages ? "disabled" : ""}">
+        <button class="page-link px-3" aria-label="Next" ${currentPage === totalPages ? "disabled" : ""}>
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </li>`;
+
+    paginationHTML += `</ul>`;
+
+    paginationContainer.innerHTML = paginationHTML;
+
+    // Pagination button events
+    const buttons = paginationContainer.querySelectorAll("button.page-link");
+    buttons.forEach(button => {
+      button.addEventListener("click", () => {
+        const text = button.textContent.trim();
+
+        if (button.getAttribute("aria-label") === "Previous") {
+          if (currentPage > 1) {
+            currentPage--;
+            fetchEmails();
+          }
+        } else if (button.getAttribute("aria-label") === "Next") {
+          if (currentPage < totalPages) {
+            currentPage++;
+            fetchEmails();
+          }
+        } else {
+          const pageNum = parseInt(text);
+          if (!isNaN(pageNum) && pageNum !== currentPage) {
+            currentPage = pageNum;
+            fetchEmails();
+          }
+        }
+      });
+    });
+  }
+
+  function showEmailDetails(email) {
+    const badgeClass =
+      email.sendingReason.toLowerCase() === "checkout"
+        ? "bg-danger"
+        : email.sendingReason.toLowerCase() === "add to cart"
+        ? "bg-warning text-dark"
+        : "bg-info";
+
+    let sendingDataHTML = "";
+    let hasSendingData = false;
+
+    if (email.sendingReason.toLowerCase() !== "subscription") {
+      if (Array.isArray(email.sendingData) && email.sendingData.length > 0) {
+        hasSendingData = true;
+        sendingDataHTML = '<div class="course-list">';
+        email.sendingData.forEach(course => {
+          sendingDataHTML += `
+            <div class="course-card d-flex gap-3 align-items-center mb-3">
+              <img src="${course.course_image}" alt="${course.title || course.course_name}" style="width:80px; height:80px; object-fit:cover; border-radius:5px;" />
+              <div>
+                <h5 class="mb-1">${course.title || course.course_name}</h5>
+                <p class="mb-0"><strong>Price:</strong> ${course.currency} ${course.regular_price}</p>
+              </div>
+            </div>`;
+        });
+        sendingDataHTML += '</div>';
+      } else if (email.sendingData && !Array.isArray(email.sendingData)) {
+        hasSendingData = true;
+        sendingDataHTML = `<pre>${JSON.stringify(email.sendingData, null, 2)}</pre>`;
+      }
+    }
+
+    modalBodyContent.innerHTML = `
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <strong>Email:</strong>
+          <p class="mb-0">${email.email}</p>
+        </div>
+        <div class="col-md-6">
+          <strong>Sending Reason:</strong>
+          <p class="mb-0">
+            <span class="badge ${badgeClass}">${email.sendingReason}</span>
+          </p>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-12">
+          <strong>Created Date:</strong>
+          <p class="mb-0">${new Date(email.createdDate).toLocaleString()}</p>
+        </div>
+      </div>
+      ${
+        hasSendingData
+          ? `<div class="mb-3">
+              <strong>Course Data:</strong>
+              ${sendingDataHTML}
+            </div>`
+          : ""
+      }
+    `;
+
+    emailDetailsModal.show();
+  }
+
+  // Event listeners for search and filter
+  searchInput.addEventListener("input", e => {
+    searchTerm = e.target.value;
+    currentPage = 1;
+    fetchEmails();
+  });
+
+  filterSelect.addEventListener("change", e => {
+    filterReason = e.target.value;
+    currentPage = 1;
+    fetchEmails();
+  });
+
+  // Initial load
+  fetchEmails();
+</script>
+
+  </body>
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,39 @@
+{% load static %}
+
+<!-- Back to top -->
+<div class="back-top"><i class="bi bi-arrow-up-short position-absolute top-50 start-50 translate-middle"></i></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="{% static 'assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js' %}"></script>
+
+<!-- Vendors -->
+<script src="{% static 'assets/vendor/purecounterjs/dist/purecounter_vanilla.js' %}"></script>
+<script src="{% static 'assets/vendor/apexcharts/js/apexcharts.min.js' %}"></script>
+<script src="{% static 'assets/vendor/overlay-scrollbar/js/overlayscrollbars.min.js' %}"></script>
+
+<script src="{% static 'assets/vendor/choices/js/choices.min.js' %}"></script>
+<!-- Template Functions -->
+<!-- <script src="{% static 'assets/vendor/stepper/js/bs-stepper.min.js' %}"></script> -->
+<script src="{% static 'assets/js/functions.js' %}"></script>
+
+<script>
+    toastr.options = {
+        "closeButton": true, // Enables a close button on the Toastr notification
+        "debug": false, // Disables debug mode
+        "progressBar": true, // Shows a progress bar
+        "positionClass": "toast-top-right", // Positions the Toastr at the top right corner
+        "showDuration": "300", // Duration of the show animation in milliseconds
+        "hideDuration": "1000", // Duration of the hide animation in milliseconds
+        "timeOut": "5000", // Time before Toastr automatically hides
+        "extendedTimeOut": "1000", // Time before Toastr hides after being hovered over
+        "showEasing": "swing", // Easing function for the show animation
+        "hideEasing": "linear", // Easing function for the hide animation
+        "showMethod": "fadeIn", // Method used to show the Toastr
+        "hideMethod": "fadeOut" // Method used to hide the Toastr
+        };
+</script>
+
+</body>
+
+
+</html>

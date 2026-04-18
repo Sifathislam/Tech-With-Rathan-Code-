@@ -1,0 +1,52 @@
+<table class="table table-dark-gray align-middle p-4 mb-0 table-hover">
+    <thead>
+        <tr>
+            <th scope="col">Course Name</th>
+            <th scope="col">Instructor</th>
+            <th scope="col">Type</th>
+            <th scope="col">Price</th>
+            <th scope="col">Status</th>
+            <th scope="col">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for course in page_obj %}
+        <tr>
+            <td>
+                <div class="d-flex align-items-center position-relative">
+                    <div class="w-60px">
+                        <img src="{{ course.course_image.url }}" class="rounded" alt="">
+                    </div>
+                    <h6 class="table-responsive-title mb-0 ms-2">
+                        <a href="{% url 'edit_course' course.id %}" class="stretched-link">{{ course.title }}</a>
+                    </h6>
+                </div>
+            </td>
+            <td>
+                <div class="d-flex align-items-center mb-3">
+                    <div class="avatar avatar-xs flex-shrink-0">
+                        <img class="avatar-img rounded-circle" src="{{ course.instructor.profile_picture.url }}" alt="avatar">
+                    </div>
+                    <div class="ms-2">
+                        <h6 class="mb-0 fw-light">{{ course.instructor.user.full_name }}</h6>
+                    </div>
+                </div>
+            </td>
+            <td><span class="badge text-bg-primary">{{ course.complexity }}</span></td>
+            <td>
+                {% if course.course_type == 'free' %}
+                    Free
+                {% else %}
+                    {{ course.currency_code }} {{ course.sale_price }}
+                {% endif %}
+            </td>
+            <td><span class="badge bg-warning bg-opacity-15 text-warning">Pending</span></td>
+            <td>
+                <a href="{% url 'edit_course' course.id %}" class="btn btn-sm btn-success-soft me-1 mb-1 mb-md-0"><i class="bi bi-pencil-square"></i></a>
+                <a href="{% url 'delete_course' course.id %}" class="btn btn-sm btn-danger-soft mb-0" onclick="return confirm('All the lectures will also be deleted. Are you sure to continue?')"><i class="bi bi-trash"></i></a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+

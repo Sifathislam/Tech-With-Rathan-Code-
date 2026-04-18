@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Submitted Successfully</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .content {
+            padding: 30px 20px;
+        }
+        .info-box {
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .info-row {
+            margin: 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+            min-width: 140px;
+            margin-right: 10px;
+        }
+        .value {
+            color: #333;
+            flex: 1;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .on-time {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #4CAF50;
+        }
+        .late {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 2px solid #4CAF50;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .highlight-box h3 {
+            margin: 0 0 10px 0;
+            color: #2e7d32;
+            font-size: 18px;
+        }
+        .highlight-box p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 15px;
+        }
+        .next-steps {
+            background: #fff3e0;
+            border-left: 4px solid #FF9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .next-steps h3 {
+            margin-top: 0;
+            color: #e65100;
+            font-size: 18px;
+        }
+        .next-steps ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .next-steps li {
+            margin: 8px 0;
+            color: #555;
+        }
+        .submission-details {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+        .submission-details h4 {
+            margin: 0 0 10px 0;
+            color: #555;
+            font-size: 16px;
+        }
+        .submission-type {
+            display: inline-flex;
+            align-items: center;
+            background: #e3f2fd;
+            padding: 6px 12px;
+            border-radius: 4px;
+            margin: 5px 5px 5px 0;
+            font-size: 13px;
+            color: #1565c0;
+        }
+        .footer {
+            background: #f9f9f9;
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .warning-text {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        @media only screen and (max-width: 600px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+            .content {
+                padding: 20px 15px;
+            }
+            .label {
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img alt="Logo" src="https://techwithrathan.com/media/images/logo/tech-with-rathan-yellow.png" width="150px" align="middle">
+            <h1>Assignment Submitted Successfully!</h1>
+        </div>
+        
+        <div class="content">
+            <p>Hello <strong>{{ student_name }}</strong>,</p>
+            <p>Your assignment has been successfully submitted and received by your instructor.</p>
+            
+            <div class="highlight-box">
+                <h3>📚 Submission Confirmed</h3>
+                <p>Your work has been recorded and will be reviewed soon.</p>
+            </div>
+            
+            <div class="info-box">
+                <div class="info-row">
+                    <span class="label">Assignment:</span>
+                    <span class="value"><strong>{{ assignment_name }}</strong></span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Course:</span>
+                    <span class="value">{{ course_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Batch:</span>
+                    <span class="value">{{ batch_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Lesson:</span>
+                    <span class="value">{{ lesson_title }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Submitted On:</span>
+                    <span class="value">{{ submitted_at }} IST.</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Due Date:</span>
+                    <span class="value">{{ due_date }} IST.</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Total Marks:</span>
+                    <span class="value">{{ total_marks }} points</span>
+                </div>
+                
+                {% if is_late %}
+                <div class="status-badge late">
+                    ⚠️ LATE SUBMISSION
+                </div>
+                {% else %}
+                <div class="status-badge on-time">
+                    ✓ SUBMITTED ON TIME
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="submission-details">
+                <h4>Submission Type:</h4>
+                {% if has_file %}
+                <span class="submission-type">📎 File Uploaded</span>
+                {% endif %}
+                {% if has_text %}
+                <span class="submission-type">📝 Text Submission</span>
+                {% endif %}
+            </div>
+            
+            {% if is_late %}
+            <div class="next-steps">
+                <h3>⚠️ Late Submission Notice</h3>
+                <p class="warning-text">Your submission was made after the due date.</p>
+            </div>
+            {% endif %}
+            
+    
+            <p style="background: #e3f2fd; padding: 15px; border-radius: 6px; margin: 20px 0; border-left: 4px solid #2196F3;">
+                <strong>💡 Tip:</strong> While waiting for your grade, review the course materials and prepare for upcoming lessons. Keep up the great work!
+            </p>
+            
+            <p style="color: #666; font-size: 14px; margin-top: 25px;">
+                If you believe this submission was made in error or need to make changes, please contact us immediately.
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p style="margin: 5px 0;">Best regards,<br><strong>Tech With Rathan</strong></p>
+            <p style="margin: 15px 0 5px 0; color: #bbb;">
+                This is an automated confirmation email. Please do not reply to this email.
+            </p>
+            <p style="margin: 5px 0; color: #bbb;">
+                © 2025 Tech With Rathan. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

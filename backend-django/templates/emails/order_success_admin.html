@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>New Order Notification</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f7f7f7; padding: 20px; color: #333; }
+    .container { max-width: 600px; margin: auto; background-color: #fff; padding: 30px; border-radius: 8px; }
+    h2 { color: #c0392b; }
+    .summary { background-color: #fff4e5; padding: 15px; border-radius: 6px; margin: 15px 0; }
+    .footer { margin-top: 30px; font-size: 12px; color: #777; }
+    ul { padding-left: 20px; }
+    .label { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>New Order Received</h2>
+    <p>A new order has been placed. Details are below:</p>
+
+    <div class="summary">
+      <p><span class="label">Order Number:</span> {{ order_number }}</p>
+      <p><span class="label">Customer Name:</span> {{ full_name }}</p>
+      <p><span class="label">Email:</span> {{ email }}</p>
+      {% if phone %}
+        <p><span class="label">Phone:</span> {{ phone }}</p>
+      {% endif %}
+      {% if address or city or state or country %}
+    <p><span class="label">Billing Address:</span><br>
+        {{ address }}{% if address and city %}, {% endif %}
+        {{ city }}{% if address or city and state %}, {% endif %}
+        {{ state }}{% if address or city or state and country %}, {% endif %}
+        {{ country }}
+    </p>
+    {% endif %}
+
+    </div>
+
+    <h3>Courses Enrolled:</h3>
+    <ul>
+      {% for title in course_titles %}
+        <li>{{ title }}</li>
+      {% endfor %}
+    </ul>
+
+     {% if has_coupon %}
+      {% if show_discount_info %}
+        <h3>Payment Summary</h3>
+        <div class="summary">
+          <p><span class="label">Coupon Applied:</span> {{ coupon_code }} ({{ discount_percent }}%)</p>
+          <p><span class="label">Original Total:</span> {{ currency }} {{ original_total }}</p>
+          <p><span class="label">Discount:</span> {{ currency }} {{ discount_amount }}</p>
+          <p><span class="label">Final Amount Paid:</span> {{ currency }} {{ final_total }}</p>
+        </div>
+      {% else %}
+        <div class="summary">
+          <p><span class="label">Coupon Applied:</span> {{ coupon_code }} (100%)</p>
+          <p>{{ payment_summary }}</p>
+        </div>
+      {% endif %}
+    {% else %}
+      <h3>Payment Summary</h3>
+      <div class="summary">
+        <p><span class="label">Amount Paid:</span> {{ currency }} {{ final_total }}</p>
+      </div>
+    {% endif %}
+
+    <p>Check the admin dashboard for further details</p>
+
+    <div class="footer">
+      &copy; {{ current_year|default:"2025" }} Tech With Rathan. Admin Notification.
+    </div>
+  </div>
+</body>
+</html>

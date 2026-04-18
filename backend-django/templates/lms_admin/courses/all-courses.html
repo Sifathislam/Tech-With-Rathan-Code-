@@ -1,0 +1,182 @@
+{% extends 'lms_admin/base.html' %}
+
+{% block title %}All Courses - Tech With Rathan{% endblock %}
+{% block content %}
+
+
+<div class="page-content-wrapper border">
+
+    <!-- Title -->
+    <div class="row mb-3">
+        <div class="col-12 d-sm-flex justify-content-between align-items-center">
+            <h1 class="h3 mb-2 mb-sm-0">Courses</h1>
+            <a href="{% url 'add_new_course' %}" class="btn btn-sm btn-info mb-0">Create a Course</a>
+        </div>
+    </div>
+
+    <!-- Course boxes START -->
+    <div class="row g-4 mb-4">
+        <!-- Course item -->
+        <div class="col-sm-6 col-lg-4">
+            <div class="text-center p-3 bg-primary bg-opacity-10 border border-primary rounded-3">
+                <h6>Total Courses</h6>
+                <h5 class="mb-0 fs-3 text-primary">{{ count }}</h5>
+            </div>
+        </div>
+
+        <!-- Course item -->
+        <!-- <div class="col-sm-6 col-lg-4">
+            <div class="text-center p-3 bg-success bg-opacity-10 border border-success rounded-3">
+                <h6>Activated Courses</h6>
+                <h5 class="mb-0 fs-3 text-success">996</h5>
+            </div>
+        </div> -->
+
+        <!-- Course item -->
+        <!-- <div class="col-sm-6 col-lg-4">
+            <div class="text-center p-3  bg-warning bg-opacity-15 border border-warning rounded-3">
+                <h6>Pending Courses</h6>
+                <h5 class="mb-0 fs-3 text-warning">200</h5>
+            </div>
+        </div> -->
+    </div>
+    <!-- Course boxes END -->
+
+    <!-- Card START -->
+    <div class="card bg-transparent border">
+
+        <!-- Card header START -->
+        <div class="card-header bg-light border-bottom">
+            <!-- Search and select START -->
+            <div class="row g-3 align-items-center justify-content-between">
+                <!-- Search bar -->
+                <div class="col-md-8">
+                   <form id="search-form" class="rounded position-relative">
+                    <input id="search-input" class="form-control bg-body" type="search" placeholder="Search" aria-label="Search">
+                    <button class="bg-transparent p-2 position-absolute top-50 end-0 translate-middle-y border-0 text-primary-hover text-reset" type="submit">
+                        <i class="fas fa-search fs-6 "></i>
+                    </button>
+                </form>
+                </div>
+
+                <!-- Select option -->
+                <div class="col-md-3">
+                    <!-- Short by filter -->
+                    <form>
+                        <select class="form-select js-choice border-0 z-index-9" aria-label=".form-select-sm">
+                            <option value="">Sort by</option>
+                            <option>Newest</option>
+                            <option>Oldest</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+            <!-- Search and select END -->
+        </div>
+        <!-- Card header END -->
+
+        <!-- Card body START -->
+        <div class="card-body">
+            <!-- Course table START -->
+            <div class="table-responsive border-0 rounded-3">
+                <!-- Table START -->
+                <div id="course-table-container">
+                        {% include 'lms_admin/courses/course-table.html' %}
+                </div>
+                <!-- Table END -->
+            </div>
+            <!-- Course table END -->
+        </div>
+        <!-- Card body END -->
+
+        <!-- Card footer START -->
+        <div class="card-footer bg-transparent pt-0">
+            <!-- Pagination START -->
+            <div class="d-sm-flex justify-content-sm-between align-items-sm-center">
+                <!-- Content -->
+               <p id="pagination-info" class="mb-0 text-center text-sm-start">
+                    Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} Courses
+                </p>
+
+                <!-- Pagination -->
+                    <nav class="d-flex justify-content-center mb-0" aria-label="navigation">
+                        <ul class="pagination pagination-sm pagination-primary-soft d-inline-block d-md-flex rounded mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">‹</a></li>
+                            {% endif %}
+                            {% for i in page_obj.paginator.page_range %}
+                                <li class="page-item {% if i == page_obj.number %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                                </li>
+                            {% endfor %}
+                            {% if page_obj.has_next %}
+                                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">›</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+            </div>
+            <!-- Pagination END -->
+        </div>
+        <!-- Card footer END -->
+    </div>
+    <!-- Card END -->
+</div>
+
+
+
+<script>
+$(document).ready(function () {
+    function fetchCourses(params) {
+        $.ajax({
+            url: "{% url 'admin_all_courses' %}",
+            data: params,
+            success: function (data) {
+                $('#course-table-container').html(data.html);
+                $('#pagination-info').text(data.pagination_info);
+            }
+        });
+    }
+
+    //  Debounce function to prevent flooding AJAX
+    function debounce(func, delay) {
+        let timer;
+        return function(...args) {
+            clearTimeout(timer);
+            timer = setTimeout(() => func.apply(this, args), delay);
+        };
+    }
+
+    //  Live search on keyup
+    const liveSearch = debounce(function () {
+        const q = $('#search-input').val();
+        const sort = $('.js-choice').val().toLowerCase();
+        fetchCourses({ q, sort });
+    }, 300); // 300ms delay
+
+    $('#search-input').on('keyup', liveSearch);
+
+    //  Sort dropdown change
+    $('.js-choice').on('change', function () {
+        const sort = $(this).val().toLowerCase();
+        const q = $('#search-input').val();
+        fetchCourses({ q, sort });
+    });
+
+    // Pagination click
+    $('#course-table-container').on('click', '.pagination a', function (e) {
+        e.preventDefault();
+        const url = new URL($(this).attr('href'), window.location.origin);
+        const page = url.searchParams.get("page");
+        const q = $('#search-input').val();
+        const sort = $('.js-choice').val().toLowerCase();
+        fetchCourses({ page, q, sort });
+    });
+
+    // Remove default submit handler since live search is now active
+    $('#search-form').on('submit', function (e) {
+        e.preventDefault(); // still prevent full page reload
+    });
+});
+</script>
+
+{% endblock %}

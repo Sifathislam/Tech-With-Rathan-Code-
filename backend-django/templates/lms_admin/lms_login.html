@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Best Practical Project Based Python Courses Online - Tech With Rathan India Pvt Ltd</title>
+
+	<!-- Meta Tags -->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="author" content="freshperience.com">
+	<meta name="description" content="Tech With Rathan Inc.">
+
+	<!-- Dark mode -->
+	<script>
+        document.documentElement.setAttribute('data-bs-theme', 'dark');
+    </script>
+	<style>
+		.custom-position {
+			top: 115px !important;
+			right: 61px !important;
+			max-width: 275px !important;
+		}		
+	</style>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" href="{% static 'assets/images/freshperience-favicon-white.svg' %}">
+
+	<!-- Google Font -->
+	<link rel="preconnect" href="https://fonts.googleapis.com/">
+	<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&amp;family=Roboto:wght@400;500;700&amp;display=swap">
+
+	<!-- Plugins CSS -->
+	<link rel="stylesheet" type="text/css" href="{% static 'assets/vendor/font-awesome/css/all.min.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}">
+
+	<link rel="stylesheet" type="text/css" href="{% static 'assets/vendor/choices/css/choices.min.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static 'assets/vendor/apexcharts/css/apexcharts.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static 'assets/vendor/overlay-scrollbar/css/overlayscrollbars.min.css' %}">
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<!-- Theme CSS -->
+	<link rel="stylesheet" type="text/css" href="{% static 'assets/css/style.css' %}">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+	<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+	
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			let toasts = document.querySelectorAll('.toast');
+			toasts.forEach(function (toast) {
+				let bsToast = new bootstrap.Toast(toast, { delay: 4000 }); // Auto-hide after 4 seconds
+				bsToast.show();
+			});
+		});
+	</script>
+	
+</head>
+
+<body>
+
+    {% if messages %}
+	<div aria-live="polite" aria-atomic="true" class="custom-position position-absolute p-3" style="z-index: 1050;">
+	{% for message in messages %}
+	<div class="toast align-items-center text-white bg-{{ message.tags }} border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+		<div class="d-flex">
+			<div class="toast-body">
+				{{ message }}
+			</div>
+			<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+		</div>
+	</div>
+	{% endfor %}
+	</div>
+	{% endif %}
+
+<!-- **************** MAIN CONTENT START **************** -->
+<main>
+  <section class="min-vh-100 d-flex justify-content-center align-items-center">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-6">
+          <div class="card p-4 shadow-sm border-0">
+            <div class="card-body">
+              <h1 class="fs-2 text-center mb-3">Login to Console</h1>
+              <p class="lead text-center mb-4">Nice to see you! Please log in with your account.</p>
+
+              <form method="POST">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div class="mb-3">
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+                <div class="mb-3">
+                    {{ form.password.label_tag }}
+                    {{ form.password }}
+                    {{ form.password.errors }}
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- **************** MAIN CONTENT END **************** -->
+
+<script src="{% static 'assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js' %}"></script>
+
+
+<script>
+    toastr.options = {
+        "closeButton": true, // Enables a close button on the Toastr notification
+        "debug": false, // Disables debug mode
+        "progressBar": true, // Shows a progress bar
+        "positionClass": "toast-top-right", // Positions the Toastr at the top right corner
+        "showDuration": "300", // Duration of the show animation in milliseconds
+        "hideDuration": "1000", // Duration of the hide animation in milliseconds
+        "timeOut": "5000", // Time before Toastr automatically hides
+        "extendedTimeOut": "1000", // Time before Toastr hides after being hovered over
+        "showEasing": "swing", // Easing function for the show animation
+        "hideEasing": "linear", // Easing function for the hide animation
+        "showMethod": "fadeIn", // Method used to show the Toastr
+        "hideMethod": "fadeOut" // Method used to hide the Toastr
+        };
+</script>
+</body>
+</html>

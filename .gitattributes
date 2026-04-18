@@ -1,0 +1,13 @@
+* linguist-vendored
+*.py linguist-vendored=false
+
+# React files
+*.js linguist-vendored=false
+*.jsx linguist-vendored=false
+*.ts linguist-vendored=false
+*.tsx linguist-vendored=false
+
+# Vendor-specific directories (node_modules, build, etc.)
+/node_modules/* linguist-vendored
+/build/* linguist-vendored
+/public/* linguist-vendored

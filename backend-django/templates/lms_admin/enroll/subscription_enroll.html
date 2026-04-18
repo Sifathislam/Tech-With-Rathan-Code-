@@ -1,0 +1,356 @@
+{% extends 'lms_admin/base.html' %}
+{% load static %}
+{% block title %}Course Subscription - Tech With Rathan{% endblock %}
+{% block content %}
+
+<div class="card page-content-wrapper border">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="mb-0">Subscriptions</h4>
+
+    <!-- Create Subscription Button -->
+    <button class="btn btn-sm btn-primary d-flex align-items-center" 
+            data-bs-toggle="modal" data-bs-target="#subscriptionModal"
+            onclick="openCreateModal()">
+      <i class="bi bi-plus-circle me-2"></i> Create Subscription
+    </button>
+  </div>
+
+  <div class="card-body">
+    <!-- Search -->
+    <form method="GET" class="d-flex mb-3" style="max-width: 300px;">
+      <div class="input-group">
+        <input
+          type="text"
+          name="email"
+          value="{{ request.GET.email }}"
+          class="form-control form-control-sm bg-dark text-white border-secondary"
+          placeholder="Search by email..."
+        />
+        <button type="submit" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </form>
+
+    <!-- Subscription Table -->
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-dark text-white">
+          <tr>
+            <th>User Email</th>
+            <th>Plan</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for subscription in subscriptions %}
+          <tr>
+            <td>{{ subscription.user.email }}</td>
+            <td>{{ subscription.plan.name }}</td>
+            <td>{{ subscription.start_date|date:"d-m-Y" }}</td>
+            <td>{{ subscription.end_date|date:"d-m-Y" }}</td>
+            <td>
+              {% if subscription.is_active %}
+                  <span class="badge bg-success">Active</span>
+              {% else %}
+                  <span class="badge bg-danger">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <button class="btn btn-sm  d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#subscriptionModal"
+                      onclick="openEditModal(
+              {{ subscription.id }},
+              '{{ subscription.user.id }}',
+            '{{ subscription.plan.id }}',
+            '{{ subscription.start_date|date:'Y-m-d' }}',
+            '{{ subscription.end_date|date:'Y-m-d' }}',
+            '{{ subscription.is_active }}',
+            '{{ subscription.history.last.payment_method }}',
+          
+            '{{ subscription.history.last.transaction_id|default:"" }}',
+            '{{ subscription.history.last.currency|default:"IN" }}'
+                  )">
+                <i class="bi bi-pencil-square"></i> Edit
+              </button>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted">No subscriptions found</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create/Edit Subscription -->
+<div class="modal fade" id="subscriptionModal" tabindex="-1" aria-labelledby="subscriptionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form method="POST" id="subscriptionForm">
+        {% csrf_token %}
+        <input type="hidden" name="subscription_id" id="subscription_id">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">Subscription</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6 mb-3 position-relative">
+              <label for="user_email" class="form-label mb-0">User</label>
+              <input type="text" id="user_email" class="form-control " placeholder="Search user email" autocomplete="off" required>
+              <input type="hidden" name="user" id="user_id">
+
+              <ul id="user_suggestions" class="list-group position-absolute" style="top:100%; right:20px; z-index:1050; width:90%; display:none;"></ul>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label>Plan</label>
+              <select class="form-select" name="plan" id="plan" required onchange="updateEndDate()">
+                {% for p in plans %}
+                  <option value="{{ p.id }}" data-plan-type="{{ p.plan_type }}">
+                    {{ p.name }}
+                  </option>
+                {% endfor %}
+              </select>
+
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label>Start Date</label>
+              <input type="date" class="form-control" name="start_date" id="start_date" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label>End Date</label>
+              <input type="date" class="form-control" name="end_date" id="end_date" required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label>Payment Method</label>
+              <select class="form-select" name="payment_method" id="payment_method" required>
+                <option value="Stripe">Stripe</option>
+                <option value="Razorpay">Razorpay</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label>Transaction Details</label>
+              <input type="text" class="form-control" name="transaction_id" id="transaction_id" >
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label>Country</label>
+              <select class="form-select" name="country" id="country" required>
+                <option value="IN">India</option>
+                <option value="US">Out of India</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label>Status</label>
+              <select class="form-select" name="is_active" id="is_active">
+                <option value="True">Active</option>
+                <option value="False">Inactive</option>
+
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" id="modalSubmitBtn" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function openCreateModal() {
+  document.getElementById('subscriptionForm').reset();
+  document.getElementById('subscription_id').value = '';
+  document.getElementById('modalTitle').innerText = 'Create New Subscription';
+  document.getElementById('modalSubmitBtn').innerText = 'Create';
+
+  const emailInput = document.getElementById('user_email');
+  emailInput.readOnly = false;
+  emailInput.value = '';
+  emailInput.classList.remove('readonly-input');
+
+  // defaults
+
+
+  updateEndDate();
+}
+
+function openEditModal(id, user_id, plan_id, start_date, end_date, is_active, payment_method, transaction_id, country) {
+  // Create reverse mapping: id -> email
+  const userIdToEmail = {};
+  for (const email in users) {
+    userIdToEmail[users[email]] = email;
+  }
+  document.getElementById('subscription_id').value = id;
+  document.getElementById('user_id').value = user_id;
+   document.getElementById('user_email').value = userIdToEmail[user_id] || '';
+   // Disable email input for editing
+  document.getElementById('user_email').readOnly = true;
+  document.getElementById('plan').value = plan_id;
+  document.getElementById('start_date').value = start_date;
+  document.getElementById('end_date').value = end_date;
+  document.getElementById('transaction_id').value = transaction_id || '';
+  document.getElementById('payment_method').value = payment_method ;
+  document.getElementById('is_active').value = is_active;
+  let countryCode = '';
+  if (country === 'INR') {
+    countryCode = 'IN';
+  } else if (country === 'USD') {
+    countryCode = 'US';
+  }
+  document.getElementById('country').value = countryCode;
+  
+  document.getElementById('modalTitle').innerText = 'Edit Subscription';
+  document.getElementById('modalSubmitBtn').innerText = 'Update';
+  updateEndDate();
+}
+
+</script>
+<script>
+function updateEndDate(isCreate=false) {
+  const planSelect = document.getElementById('plan');
+  const startDateInput = document.getElementById('start_date');
+  const endDateInput = document.getElementById('end_date');
+
+  const selectedOption = planSelect.options[planSelect.selectedIndex];
+  const planType = selectedOption.getAttribute('data-plan-type');
+
+  if (planType === 'lifetime') {
+    endDateInput.value = '';        // clear value
+    endDateInput.disabled = true;   // disable input
+  } else {
+    endDateInput.disabled = false;  // enable input
+    if (!startDateInput.value) return;
+
+      if (!isCreate && endDateInput.value) return;
+      if (!startDateInput.value) return;
+
+    const startDate = new Date(startDateInput.value);
+
+    if (planType === 'monthly') {
+      startDate.setMonth(startDate.getMonth() + 1);
+    } else if (planType === 'yearly') {
+      startDate.setFullYear(startDate.getFullYear() + 1);
+    }
+
+    const yyyy = startDate.getFullYear();
+    const mm = String(startDate.getMonth() + 1).padStart(2, '0');
+    const dd = String(startDate.getDate()).padStart(2, '0');
+
+    endDateInput.value = `${yyyy}-${mm}-${dd}`;
+  }
+}
+
+// Update end date when start date changes
+document.getElementById('start_date').addEventListener('change', updateEndDate);
+
+// Also update end date when opening edit modal
+document.getElementById('plan').addEventListener('change', updateEndDate);
+</script>
+<script>
+const subscriptionForm = document.getElementById('subscriptionForm');
+const modalSubmitBtn = document.getElementById('modalSubmitBtn');
+const subscriptionModal = document.getElementById('subscriptionModal');
+
+// Function to show loading on submit
+function showLoading() {
+    const closeBtn = subscriptionForm.querySelector('button.btn-danger');
+
+    // Disable buttons
+    modalSubmitBtn.disabled = true;
+    closeBtn.disabled = true;
+
+    // Determine mode from submit button text
+    const isEditMode = modalSubmitBtn.innerText.includes('Update');
+
+    // Set loading spinner and text
+    modalSubmitBtn.innerHTML = `
+        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        ${isEditMode ? 'Updating...' : 'Creating...'}
+    `;
+}
+
+// Attach listener
+subscriptionForm.addEventListener('submit', showLoading);
+
+// Reset modal when closed
+subscriptionModal.addEventListener('hidden.bs.modal', function () {
+    modalSubmitBtn.disabled = false;
+    modalSubmitBtn.innerText = 'Save';
+    subscriptionForm.querySelector('button.btn-danger').disabled = false;
+});
+</script>
+
+<script>
+const users = {};
+{% for u in users %}
+  users["{{ u.email }}"] = "{{ u.id }}";
+{% endfor %}
+
+const emailInput = document.getElementById('user_email');
+const userIdInput = document.getElementById('user_id');
+const suggestionList = document.getElementById('user_suggestions');
+
+emailInput.addEventListener('input', function() {
+  const query = this.value.toLowerCase();
+  suggestionList.innerHTML = '';
+  if (!query) {
+    suggestionList.style.display = 'none';
+    userIdInput.value = '';
+    return;
+  }
+
+  let matches = Object.keys(users).filter(email => email.toLowerCase().includes(query));
+
+  if (matches.length === 0) {
+    suggestionList.style.display = 'none';
+    userIdInput.value = '';
+    return;
+  }
+
+  matches.forEach(email => {
+    const li = document.createElement('li');
+    li.classList.add('list-group-item', 'list-group-item-dark', 'text-light', 'p-1');
+    li.style.cursor = 'pointer';
+    li.textContent = email;
+    li.addEventListener('click', function() {
+      emailInput.value = email;
+      userIdInput.value = users[email];
+      suggestionList.style.display = 'none';
+    });
+    suggestionList.appendChild(li);
+  });
+
+  suggestionList.style.display = 'block';
+});
+
+// Hide suggestions if clicked outside
+document.addEventListener('click', function(e) {
+  if (!emailInput.contains(e.target) && !suggestionList.contains(e.target)) {
+    suggestionList.style.display = 'none';
+  }
+});
+
+</script>
+{% endblock %}

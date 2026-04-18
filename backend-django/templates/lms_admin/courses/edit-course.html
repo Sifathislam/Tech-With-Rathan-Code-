@@ -1,0 +1,236 @@
+{% extends 'lms_admin/base.html' %}
+
+
+{% load static %}
+{% block title %}Edit Course - Tech With Rathan{% endblock %}
+{% block content %}
+{% load crispy_forms_tags %}
+{{ course_form.media }}
+<div class="page-content-wrapper border">
+    <div class="row">
+        <div class="col-12 mb-3">
+            <h1 class="h3 mb-2 mb-sm-0">Add a new course</h1>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left side START -->
+            <div class="col-xl-3">
+                <!-- Tab START -->
+                <ul class="nav nav-pills nav-tabs-bg-dark flex-column">
+                    <li class="nav-item"> <a class="nav-link active" data-bs-toggle="tab" href="#tab-1"><i
+                                class="fas fa-file-alt fa-fw me-2"></i>Course Details</a> </li>
+                    <li class="nav-item"> <a class="nav-link" href="{% url 'edit_course_curriculum' course.id %}"><i
+                        class="fas fa-list fa-fw me-2"></i>Curriculum</a> </li>
+                </ul>
+                <!-- Tab END -->
+            </div>
+            <!-- Left side END -->
+
+            <!-- Right side START -->
+            <div class="col-xl-9">
+
+                <!-- Tab Content START -->
+                <div class="tab-content add-course-form">
+
+                    <!-- Personal Information content START -->
+                    <div class="tab-pane show active" id="tab-1">
+                        <div class="card shadow">
+
+                            <!-- Card header -->
+                            <div class="card-header border-bottom">
+                                <h5 class="card-header-title">Course details</h5>
+                            </div>
+
+                            <!-- Card body START -->
+                            <div class="card-body">
+                                <form action="{% url 'edit_course' course.id %}" method="POST" enctype="multipart/form-data" class="row g-4 align-items-center">
+                                    {% csrf_token %}
+                                    <!-- Input item -->
+                                    <div class="col-lg-12">
+                                        {{ course_form.title|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-lg-12">
+                                        {{ course_form.subtitle|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-lg-12">
+                                        {{ course_form.slug|as_crispy_field }}
+                                        <div class="form-text">The slug must be SEO-friendly
+                                        </div>
+                                    </div>
+
+                                    <!-- Textarea item -->
+                                    <div class="col-12">
+                                        {{ course_form.course_description|as_crispy_field }}
+                                    </div>
+
+                                    <!-- Input item -->
+                                    <div class="col-lg-6">
+                                        {{ course_form.category|as_crispy_field }}
+                                    </div>
+
+                                    <!-- Input item -->
+                                    <div class="col-lg-6">
+                                        {{ course_form.complexity|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-6">
+                                        <label class="form-label">Course Image<span class="asteriskField">*</span></label>
+                                        <div
+                                            class="text-center justify-content-center align-items-center p-4 p-sm-5 border border-2 border-dashed position-relative rounded-3">
+                                            <!-- Image -->
+                                            <img src="{% static 'assets/images/element/gallery.svg' %}" class="h-50px" alt="">
+                                            <div>
+                                                <h6 class="my-2">Upload course image here, or<a href="#!"
+                                                        class="text-primary"> Browse</a></h6>
+                                                <label style="cursor:pointer;">
+                                                    <span>
+                                                        {{ course_form.course_image|as_crispy_field }}
+                                                        <!-- <input class="form-control stretched-link" type="file"
+                                                            name="my-image" id="image"
+                                                            accept="image/gif, image/jpeg, image/png" /> -->
+                                                    </span>
+                                                </label>
+                                                <p class="small mb-0 mt-2"><b>Note:</b> Only JPG, JPEG and PNG. Our
+                                                    suggested dimensions are 600px * 450px. Larger image will be cropped
+                                                    to 4:3 to fit our thumbnails/previews.</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Button -->
+                                        <div class="d-sm-flex justify-content-end mt-2">
+                                            <button type="button" class="btn btn-sm btn-danger-soft mb-3">Remove
+                                                image</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-lg-6">
+                                        <label class="form-label">Image preview</label>
+                                        <img src="{{ course.course_image.url }}" alt="Course image preview">
+                                    </div>
+
+                                   <!-- Upload video -->
+                                    <div class="col-12 d-flex flex-wrap flex-row align-items-center justify-content-between">
+                                        <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                            {{ course_form.promo_video|as_crispy_field }}
+                                        </div>
+
+                                        <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12">
+                                            <!-- Preview -->
+                                            <h5 class="mt-4">Video Preview</h5>
+                                            <div class="position-relative" id="video-container">
+                                                <img id="video-thumbnail" src="{% static 'assets/images/about/04.jpg' %}" class="rounded-2" alt="">
+                                                <div class="position-absolute top-50 start-50 translate-middle">
+                                                    <a id="play-button" href="javascript:void(0);" class="btn btn-lg text-danger btn-round btn-white-shadow mb-0">
+                                                        <i class="fas fa-play"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+
+                                            <!-- Hidden Video Element -->
+                                            <iframe id="video-preview" class="rounded-2 d-none" width="100%" height="200" frameborder="0" allowfullscreen></iframe>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-6">
+                                        {{ course_form.course_type|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-lg-6">
+                                        {{ course_form.currency_code|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-lg-6">
+                                        {{ course_form.regular_price|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-lg-6">
+                                        {{ course_form.sale_price|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-12">
+                                        {{ course_form.target_audience|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-12">
+                                        {{ course_form.resources_included|as_crispy_field }}
+                                    </div>
+
+                                    <div class="col-12">
+                                        {{ course_form.prerequisites|as_crispy_field }}
+                                    </div>
+                                    
+
+                                    <!-- Save button -->
+                                    <div class="d-sm-flex justify-content-end">
+                                        <input type="submit" value="Update Course" class="btn btn-success mb-0">
+                                    </div>
+                                </form>
+                            </div>
+                            <!-- Card body END -->
+
+                        </div>
+                    </div>
+                    <!-- Personal Information content END -->
+
+                </div>
+                <!-- Tab Content END -->
+            </div>
+            <!-- Right side END -->
+        </div> <!-- Row END -->
+    </div>
+</div>
+
+
+{% comment %} Script for video preview  {% endcomment %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const videoInput = document.querySelector("input[name='promo_video']");
+        const videoContainer = document.getElementById("video-container");
+        const thumbnail = document.getElementById("video-thumbnail");
+        const playButton = document.getElementById("play-button");
+        const videoPreview = document.getElementById("video-preview");
+        console.log(videoInput.value)
+        if(videoInput.value){
+            let videoId = extractYouTubeID(videoInput.value);
+            if (videoId) {
+                let embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=0&mute=0&enablejsapi=1`;
+                videoPreview.src = embedUrl;
+                thumbnail.classList.add("d-none"); // Hide thumbnail
+                playButton.classList.add("d-none"); // Hide play button
+                videoPreview.classList.remove("d-none"); // Show video
+            }
+        }
+        videoInput.addEventListener("input", function() {
+            let url = videoInput.value.trim();
+    
+            if (url.includes("youtube.com") || url.includes("youtu.be")) {
+                let videoId = extractYouTubeID(url);
+                if (videoId) {
+                    let embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=0&mute=0&enablejsapi=1`;
+                    videoPreview.src = embedUrl;
+                    thumbnail.classList.add("d-none"); // Hide thumbnail
+                    playButton.classList.add("d-none"); // Hide play button
+                    videoPreview.classList.remove("d-none"); // Show video
+                }
+            } else {
+                // Reset if the input is invalid
+                videoPreview.classList.add("d-none");
+                thumbnail.classList.remove("d-none");
+                playButton.classList.remove("d-none");
+                videoPreview.src = "";
+            }
+        });
+    
+        // Extract YouTube video ID
+        function extractYouTubeID(url) {
+            let regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            let match = url.match(regex);
+            return match ? match[1] : null;
+        }
+    });
+    
+</script>
+{% endblock %}

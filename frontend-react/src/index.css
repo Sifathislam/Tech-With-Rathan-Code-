@@ -1,0 +1,536 @@
+.roadmap-line {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, #0dcaf0 0%, transparent 100%);
+  animation: line-reveal 3s linear forwards;
+}
+
+@keyframes line-reveal {
+  from {
+    height: 0;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+.roadmap-item {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s ease-out;
+}
+
+.roadmap-item.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-slide {
+  will-change: opacity, transform;
+}
+
+@media (max-width: 768px) {
+  .roadmap-line {
+    left: 20px;
+  }
+  .roadmap-item .col-md-6 {
+    text-align: left !important;
+  }
+}
+.description-text.collapsed {
+  display: -webkit-box;
+  -webkit-line-clamp: 5; /* number of lines before truncate */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  position: relative;
+}
+.description-text.collapsed::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3em; /* controls how tall the fade effect is */
+  background: linear-gradient(to bottom, transparent, #161b22);
+}
+.description-text.expanded {
+  display: block;
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+.cart-select {
+  color: #fff !important; /* text color white */
+}
+.shiny-btn {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(90deg, #336790 0%, #030f21 100%);
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  z-index: 0;
+  display: inline-block;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 15px;
+  padding: 9px 18px;
+  animation: gradientShift 4s ease infinite;
+}
+
+.shiny-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 20%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.6),
+    transparent
+  );
+  transform: skewX(-25deg);
+  animation: shine-streak 2s infinite;
+  z-index: 1;
+}
+
+@keyframes shine-streak {
+  0% {
+    left: -75%;
+  }
+  100% {
+    left: 125%;
+  }
+}
+
+@media (max-width: 576px) {
+  /* xs / mobile devices */
+  .shiny-btn {
+    font-size: 0.7rem; /* smaller font on mobile */
+  }
+}
+
+/* NavLink default style */
+.navbar-nav .nav-link {
+  color: #fff; /* default text color, adjust if needed */
+  transition: color 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  color: #17a2b8;
+}
+
+.navbar-nav .nav-link:focus {
+  color: #17a2b8;
+  outline: none;
+}
+
+.navbar-nav .nav-link.active {
+  color: #17a2b8;
+  font-weight: 500;
+}
+
+/* Subscription Hero section start*/
+.subscription-hero {
+  min-height: 90vh;
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.subscription-title {
+  font-size: 3.2rem;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.subscription-highlight {
+  color: #22d3ee;
+}
+
+.subscription-subtext {
+  color: #cbd5e1;
+  font-size: 1.2rem;
+  max-width: 580px;
+  margin-inline: auto;
+}
+
+.feature-item {
+  color: #e2e8f0;
+  font-size: 1.05rem;
+}
+.contact-btn {
+  background-color: #17a2b8;
+  color: #ffffff;
+}
+.contact-btn:hover {
+  background-color: #17a2b8;
+  color: #ffffff;
+}
+.subscribe-btn {
+  background-color: #17a2b8;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 1.05rem;
+  transition: background-color 0.3s ease;
+  display: flex; /* make button flex */
+  align-items: center; /* vertical center */
+  justify-content: center; /* horizontal center */
+}
+
+.subscribe-btn:hover {
+  background-color: #148a9c;
+  color: #ffffff;
+}
+
+.preview-card {
+  max-width: 580px;
+  width: 100%;
+}
+
+.preview-box {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid #334155;
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.video-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.preview-title {
+  font-size: 1.4rem;
+  color: #ffffff;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.preview-subtext {
+  color: #f8fafc;
+  font-size: 1rem;
+  margin-bottom: 0;
+}
+
+.badge-rating {
+  top: -12px;
+  right: -12px;
+  background-color: #06b6d4;
+  font-size: 0.9rem;
+  padding: 6px 14px;
+  color: #ffffff;
+}
+
+.badge-success {
+  bottom: -12px;
+  left: -12px;
+  background-color: #10b981;
+  font-size: 0.9rem;
+  padding: 6px 14px;
+  color: #ffffff;
+}
+/* Subscription Hero section end*/
+
+/* For subscription page start  */
+.subscription-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  border-radius: 1rem;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transition: all 0.35s ease;
+  transform: translateY(0);
+}
+
+.subscription-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 48px rgba(6, 182, 212, 0.2);
+}
+
+/* Glass Background */
+.bg-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 78, 99, 0.15) 0%,
+    rgba(30, 58, 138, 0.15) 100%
+  );
+}
+
+/* Button Styling (Solid Theme) */
+.solid-btn {
+  background-color: #17a2b8;
+  border: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  transition: background-color 0.25s ease, transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.solid-btn:hover {
+  background-color: #148a9c;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(20, 138, 156, 0.3);
+}
+
+/* Optional Hover Scale Class (if used elsewhere) */
+.hover-scale {
+  transition: all 0.3s ease-in-out;
+}
+.hover-scale:hover {
+  transform: scale(1.03);
+}
+/* For subscription page end */
+
+/* Toast start */
+.payment-toast-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050; /* Bootstrap modal z-index */
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.payment-toast-card {
+  background: rgba(30, 30, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  animation: scaleIn 0.3s ease-out;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Switch Toggle */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #555;
+  transition: 0.4s;
+  border-radius: 24px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #4ade80;
+}
+
+input:checked + .slider:before {
+  transform: translateX(22px);
+}
+/* Toast end */
+
+/* Master section start */
+.master-heading {
+  font-size: 4rem;
+}
+
+.master-subtitle {
+  font-size: 1rem;
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+.card-hover {
+  background-color: rgba(55, 65, 81, 0.5);
+  border-color: #4b5563;
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  border-color: rgba(6, 182, 212, 0.5);
+}
+
+.icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  background-color: var(--icon-bg);
+}
+
+.icon {
+  color: var(--icon-color);
+}
+.intro-price-text {
+  top: 25px;
+  left: 120px;
+  /* transform: translate(-50%, -50%); */
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.3rem;
+
+  background: linear-gradient(90deg, gold 20%, #fd7e14 50%, gold);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  animation: move 4s linear infinite;
+}
+
+@keyframes move {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Master section end */
+@media (max-width: 576px) {
+  .mt-only-sm {
+    margin-top: 0.5rem !important; /* adjust as needed */
+  }
+  .intro-price-text{
+    font-size: 1rem;
+    left:40px;
+  }
+
+}
+
+/* for hero section */
+.image-container {
+  height: 550px; /* original height or desired space */
+  position: relative; /* optional, if using absolute positioning for shapes */
+}
+
+.hero-img {
+  width: 90%;  /* decrease size */
+  height: auto;  /* maintain aspect ratio */
+  display: block;
+  margin: 0 auto; /* center horizontally */
+  object-fit: cover;
+}
+/* Responsive for tablets */
+@media (min-width: 577px) and (max-width: 992px) {
+  .image-container {
+    height: 520px !important; /* slightly smaller container */
+  }
+
+}
+
+/* Responsive for mobile devices */
+@media (min-width: 431px) and (max-width: 576px) {
+  .image-container {
+    height: 440px; /* smaller container for mobile */
+  }
+  .hero-img {
+    width: 100%; /* take full width on mobile */
+    
+  }
+  .custom-shape {
+    margin-bottom: -0.25rem !important; /* equivalent to mb-n1 */
+  }
+}
+@media (min-width: 376px) and (max-width: 430px) {
+  .image-container {
+    height: 440px; /* smaller container for mobile */
+  }
+  .hero-img {
+    width: 100%; /* take full width on mobile */
+    height: 90%;
+  }
+  .custom-shape {
+    margin-bottom: -0.25rem !important; /* equivalent to mb-n1 */
+  }
+}
+@media (max-width: 375px) {
+  .image-container {
+    height: 450px; /* smaller container for mobile */
+  }
+  .hero-img {
+    width: 100%; /* take full width on mobile */
+    height: 90%;
+    
+  }
+  .custom-shape {
+    margin-bottom: -0.25rem !important; /* equivalent to mb-n1 */
+  }
+}
+
+.btn-glow {
+  background-color: #0dcaf0 !important; /* Bootstrap info color */
+  color: #141313 !important;
+  border: none !important;
+  box-shadow: 0 0 5px rgba(13, 202, 240, 0.5),
+              0 0 10px rgba(13, 202, 240, 0.3),
+              0 0 15px rgba(13, 202, 240, 0.2) !important;
+}
+
+/* Prevent hover/focus/active overriding */
+.btn-glow:hover,
+.btn-glow:focus,
+.btn-glow:active {
+  background-color: #0dcaf0 !important;
+  color: #141313 !important;
+  box-shadow: 0 0 5px rgba(13, 202, 240, 0.5),
+              0 0 10px rgba(13, 202, 240, 0.3),
+              0 0 15px rgba(13, 202, 240, 0.2) !important;
+  transform: none !important;
+}
+

@@ -1,0 +1,234 @@
+{% extends 'lms_admin/base.html' %}
+{% load static %}
+{% block title %}Course Enroll - Tech With Rathan{% endblock %}
+{% block content %}
+
+<div class="card page-content-wrapper border">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="mb-0">Course Enrollments</h4>
+
+    <!-- Create Enrollment Button -->
+    <button class="btn btn-sm btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#createEnrollModal">
+      <i class="bi bi-plus-circle me-2"></i> Create Enrollment
+    </button>
+  </div>
+
+  <div class="card-body">
+    <!-- Enrollment Table -->
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-dark text-white">
+          <tr>
+            <th>User Email</th>
+            <th>Courses</th>
+            <th>Enrollment Date</th>
+            <th>Status</th>
+            <th>Course Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for enrollment in enrollments %}
+          <tr>
+            <td>{{ enrollment.user.email }}</td>
+            <td>{{ enrollment.course.title }}</td>
+            <td>{{ enrollment.enrollment_date|date:"d-m-Y H:i" }}</td>
+            <td>
+              {% if enrollment.status == 'Approved' %}
+                <span class="badge bg-success">{{ enrollment.status }}</span>
+              {% elif enrollment.status == 'Cancelled' %}
+                <span class="badge bg-danger">{{ enrollment.status }}</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">{{ enrollment.status }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge bg-info">{{ enrollment.get_course_status_display }}</span>
+            </td>
+            
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted">No enrollments found</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create Enrollment -->
+<div class="modal fade" id="createEnrollModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Create New Enrollment</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" id="enrollmentForm" action="">
+        {% csrf_token %}
+        <div class="modal-body">
+          <!-- User -->
+          <div class="mb-3 position-relative">
+          <label for="user_email" class="form-label">User</label>
+          <input type="text" id="user_email" name="user_email" class="form-control bg-dark text-light border-secondary" placeholder="Search user email" autocomplete="off" required>
+          <input type="hidden" name="user" id="user_id">
+
+          <!-- Custom suggestions dropdown -->
+          <ul id="user_suggestions" class="list-group position-absolute bg-dark text-light border-secondary w-100" style="top:100%; left:0; display:none; max-height:200px; overflow-y:auto; z-index:1050;"></ul>
+        </div>
+
+          <!-- Courses -->
+          <div class="mb-3">
+            <label for="courses" class="form-label">Courses</label>
+            <select name="courses" id="courses" class="form-select bg-dark text-light border-secondary" multiple required>
+              {% for course in courses %}
+                <option value="{{ course.id }}">{{ course.title }}</option>
+              {% endfor %}
+            </select>
+            <small class="text-muted">Hold Ctrl (Cmd on Mac) to select multiple courses</small>
+          </div>
+
+          <!-- Coupon (Optional) -->
+          <div class="mb-3">
+            <label for="coupon" class="form-label">Coupon</label>
+            <input type="text" name="coupon" id="coupon" class="form-control bg-dark text-light border-secondary" placeholder="Enter coupon code (optional)">
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label>Payment Method</label>
+              <select class="form-select bg-dark text-light border-secondary" name="payment_method" id="payment_method" required>
+                <option value="Stripe">Stripe</option>
+                <option value="Razorpay">Razorpay</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label>Transaction details</label>
+              <input type="text" class="form-control bg-dark text-light border-secondary" name="transaction_id" id="transaction_id" >
+            </div>
+          </div>
+
+          <!-- Country -->
+          <div class="mb-3">
+            <label for="country_code" class="form-label">Country</label>
+            <select name="country_code" id="country" class="form-select bg-dark text-light border-secondary" required>
+              <option value="IN">India</option>
+              <option value="US">Out of India</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer border-secondary">
+          <button type="submit" id="modalSubmitBtn" class="btn btn-sm btn-primary">Enrollment</button>
+          <button type="button" class="btn btn-sm btn-danger" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- Scripts -->
+<script>
+const getCoursesUrl = "{% url 'get_available_courses' %}";
+
+// Disable buttons on submit
+document.getElementById('enrollmentForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('modalSubmitBtn');
+    const closeBtn = this.querySelector('button.btn-danger');
+    submitBtn.disabled = true;
+    closeBtn.disabled = true;
+    submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Enrollment...`;
+});
+
+const emailInput = document.getElementById('user_email');
+const userIdInput = document.getElementById('user_id');
+const suggestionList = document.getElementById('user_suggestions');
+const coursesSelect = document.getElementById('courses');
+
+// Map of email to user ID
+const users = {};
+{% for user in users %}
+  users["{{ user.email }}"] = "{{ user.id }}";
+{% endfor %}
+
+// Function to fetch courses for a given user
+function fetchCourses(userId) {
+    coursesSelect.innerHTML = '';
+
+    if (!userId) {
+        const placeholder = document.createElement('option');
+        placeholder.textContent = 'Select a user first';
+        placeholder.disabled = true;
+        coursesSelect.appendChild(placeholder);
+        return;
+    }
+
+    fetch(`${getCoursesUrl}?user_id=${userId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.courses.length === 0) {
+                const option = document.createElement('option');
+                option.textContent = 'No courses available';
+                option.disabled = true;
+                coursesSelect.appendChild(option);
+            } else {
+                data.courses.forEach(course => {
+                    const option = document.createElement('option');
+                    option.value = course.id;
+                    option.textContent = course.title;
+                    coursesSelect.appendChild(option);
+                });
+            }
+        })
+        .catch(error => console.error('Error fetching courses:', error));
+}
+
+// Handle input for email search
+emailInput.addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    suggestionList.innerHTML = '';
+
+    if (!query) {
+        suggestionList.style.display = 'none';
+        userIdInput.value = '';
+        fetchCourses('');  // Clear courses dropdown
+        return;
+    }
+
+    const matches = Object.keys(users).filter(email => email.toLowerCase().includes(query));
+
+    if (matches.length === 0) {
+        suggestionList.style.display = 'none';
+        userIdInput.value = '';
+        fetchCourses('');  // Clear courses dropdown
+        return;
+    }
+
+    matches.forEach(email => {
+        const li = document.createElement('li');
+        li.classList.add('list-group-item', 'bg-dark', 'text-light', 'p-1');
+        li.style.cursor = 'pointer';
+        li.textContent = email;
+        li.addEventListener('click', function() {
+            emailInput.value = email;
+            userIdInput.value = users[email];
+            suggestionList.style.display = 'none';
+
+            // Fetch courses for the selected user
+            fetchCourses(users[email]);
+        });
+        suggestionList.appendChild(li);
+    });
+
+    suggestionList.style.display = 'block';
+});
+
+// Hide suggestions when clicking outside
+document.addEventListener('click', function(e) {
+    if (!emailInput.contains(e.target) && !suggestionList.contains(e.target)) {
+        suggestionList.style.display = 'none';
+    }
+});
+</script>
+
+{% endblock %}
